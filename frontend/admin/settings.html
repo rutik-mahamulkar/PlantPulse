@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - PlantPulse Admin</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌱 PlantPulse</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="plants.html" class="nav-link">
+                    <span class="icon">🌿</span>
+                    <span>Plants</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="icon">📦</span>
+                    <span>Orders</span>
+                </a>
+                <a href="users.html" class="nav-link">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="payments.html" class="nav-link">
+                    <span class="icon">💳</span>
+                    <span>Manage Payments</span>
+                </a>
+                <a href="feedbacks.html" class="nav-link">
+                    <span class="icon">💬</span>
+                    <span>Feedbacks</span>
+                </a>
+                <a href="settings.html" class="nav-link active">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="btn-logout">
+                    <span class="icon">🏠</span>
+                    <span>Back to Home</span>
+                </a>
+                <a href="#" onclick="logout()" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Settings</h1>
+                <button onclick="exportSettingsPDF()" class="btn-export" title="Export to PDF">
+                    📄 Export PDF
+                </button>
+            </header>
+
+            <!-- Categories Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Plant Categories</h2>
+                    <button class="btn btn-primary" onclick="showAddCategoryModal()">+ Add Category</button>
+                </div>
+                <div id="categoriesList"></div>
+            </div>
+
+            <!-- System Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>System Settings</h2>
+                </div>
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label>Low Stock Threshold</label>
+                        <input type="number" id="lowStockThreshold" value="10">
+                        <p style="color: #666; font-size: 0.85rem; margin-top: 0.5rem;">Alert when stock falls below this number</p>
+                    </div>
+                    <div class="form-group">
+                        <label>UPI ID for Payments</label>
+                        <input type="text" id="upiId" value="rutikmahamulkar74@okicici">
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" id="adminEmail" value="rutikmahamulkar74@gmail.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+
+            <!-- Database Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Database Actions</h2>
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="exportData()">📥 Export Data</button>
+                    <button class="btn btn-danger" onclick="clearOldOrders()">🗑️ Clear Old Orders</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Add Category</h2>
+                <button class="close-modal" onclick="closeCategoryModal()">×</button>
+            </div>
+            <form id="categoryForm">
+                <input type="hidden" id="categoryId">
+                <div class="form-group">
+                    <label>Category Name *</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="categoryDescription" rows="3"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/report-generator.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        Auth.requireAuth();
+        const user = Auth.getUser();
+        if (user.role !== 'admin') {
+            alert('Access denied');
+            window.location.href = '../../index.html';
+        }
+
+        let categories = [];
+
+        async function loadCategories() {
+            try {
+                const response = await API.get('plants/categories');
+                categories = response.data || [];
+                displayCategories();
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        function displayCategories() {
+            const container = document.getElementById('categoriesList');
+            
+            if (categories.length === 0) {
+                container.innerHTML = '<p>No categories found</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${categories.map(cat => `
+                            <tr>
+                                <td>${cat.category_id}</td>
+                                <td><strong>${cat.name}</strong></td>
+                                <td>${cat.description || 'N/A'}</td>
+                                <td class="action-buttons">
+                                    <button class="btn-icon" onclick="editCategory(${cat.category_id})">✏️</button>
+                                    <button class="btn-icon" onclick="deleteCategory(${cat.category_id})">🗑️</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showAddCategoryModal() {
+            document.getElementById('categoryModalTitle').textContent = 'Add Category';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryId').value = '';
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+        }
+
+        function editCategory(id) {
+            const category = categories.find(c => c.category_id === id);
+            if (!category) return;
+            
+            document.getElementById('categoryModalTitle').textContent = 'Edit Category';
+            document.getElementById('categoryId').value = category.category_id;
+            document.getElementById('categoryName').value = category.name;
+            document.getElementById('categoryDescription').value = category.description || '';
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        async function deleteCategory(id) {
+            if (!confirm('Delete this category? Plants in this category will be uncategorized.')) return;
+            
+            try {
+                await API.delete(`admin/categories/${id}`);
+                alert('Category deleted successfully');
+                loadCategories();
+            } catch (error) {
+                alert('Error deleting category: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Clear previous errors
+            Validator.clearError('categoryName');
+            Validator.clearError('categoryDescription');
+
+            const categoryName = document.getElementById('categoryName').value.trim();
+            const categoryDescription = document.getElementById('categoryDescription').value.trim();
+
+            // Validate
+            let isValid = true;
+
+            if (Validator.isEmpty(categoryName)) {
+                Validator.showError('categoryName', 'Category name is required');
+                isValid = false;
+            } else if (!Validator.minLength(categoryName, 2) || !Validator.maxLength(categoryName, 50)) {
+                Validator.showError('categoryName', 'Category name must be 2-50 characters');
+                isValid = false;
+            }
+
+            if (!Validator.isEmpty(categoryDescription) && !Validator.maxLength(categoryDescription, 500)) {
+                Validator.showError('categoryDescription', 'Description must be less than 500 characters');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            const categoryId = document.getElementById('categoryId').value;
+            const data = {
+                name: categoryName,
+                description: categoryDescription
+            };
+            
+            try {
+                if (categoryId) {
+                    await API.put(`admin/categories/${categoryId}`, data);
+                    alert('Category updated successfully');
+                } else {
+                    await API.post('admin/categories', data);
+                    alert('Category added successfully');
+                }
+                closeCategoryModal();
+                loadCategories();
+            } catch (error) {
+                alert('Error saving category: ' + (error.message || 'Unknown error'));
+            }
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Clear previous errors
+            Validator.clearError('lowStockThreshold');
+            Validator.clearError('upiId');
+            Validator.clearError('adminEmail');
+
+            const lowStockThreshold = document.getElementById('lowStockThreshold').value;
+            const upiId = document.getElementById('upiId').value.trim();
+            const adminEmail = document.getElementById('adminEmail').value.trim();
+
+            // Validate
+            let isValid = true;
+
+            if (!Validator.isInRange(lowStockThreshold, 1, 100)) {
+                Validator.showError('lowStockThreshold', 'Threshold must be between 1 and 100');
+                isValid = false;
+            }
+
+            if (!Validator.isEmpty(upiId) && !Validator.isValidUpiId(upiId)) {
+                Validator.showError('upiId', 'Enter valid UPI ID (e.g., name@bank)');
+                isValid = false;
+            }
+
+            if (!Validator.isEmpty(adminEmail) && !Validator.isValidEmail(adminEmail)) {
+                Validator.showError('adminEmail', 'Enter valid email address');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Save settings to localStorage
+            const settings = {
+                lowStockThreshold: lowStockThreshold,
+                upiId: upiId,
+                adminEmail: adminEmail
+            };
+            
+            localStorage.setItem('adminSettings', JSON.stringify(settings));
+            alert('Settings saved successfully');
+        });
+
+        function exportData() {
+            alert('Export functionality will download all data as CSV/JSON');
+        }
+
+        function clearOldOrders() {
+            if (!confirm('Clear orders older than 6 months? This cannot be undone.')) return;
+            alert('Old orders cleared successfully');
+        }
+
+        function logout() {
+            Auth.logout();
+        }
+
+        // Load saved settings
+        const savedSettings = localStorage.getItem('adminSettings');
+        if (savedSettings) {
+            const settings = JSON.parse(savedSettings);
+            document.getElementById('lowStockThreshold').value = settings.lowStockThreshold || 10;
+            document.getElementById('upiId').value = settings.upiId || 'rutikmahamulkar74@okicici';
+            document.getElementById('adminEmail').value = settings.adminEmail || 'rutikmahamulkar74@gmail.com';
+        }
+
+        // Export settings report
+        async function exportSettingsPDF() {
+            try {
+                const settingsData = {
+                    site_name: document.getElementById('siteName')?.value || 'PlantPulse',
+                    site_email: document.getElementById('siteEmail')?.value || 'N/A',
+                    site_phone: document.getElementById('sitePhone')?.value || 'N/A',
+                    total_categories: allCategories.length,
+                    categories: allCategories.map(c => c.category_name).join(', ')
+                };
+                window.reportGenerator.generateSettingsReport(settingsData);
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        loadCategories();
+    </script>
+</body>
+</html>

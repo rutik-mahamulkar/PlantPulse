@@ -1,0 +1,40 @@
+<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e8f5e9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#c8e6c9;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="400" fill="url(#bg)"/>
+  
+  <!-- Plant pot -->
+  <path d="M 150 280 L 170 350 L 230 350 L 250 280 Z" fill="#8d6e63" stroke="#6d4c41" stroke-width="2"/>
+  
+  <!-- Soil -->
+  <ellipse cx="200" cy="280" rx="52" ry="15" fill="#5d4037"/>
+  
+  <!-- Main stem -->
+  <path d="M 200 280 Q 195 240 200 200" stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round"/>
+  
+  <!-- Left leaf -->
+  <path d="M 200 240 Q 160 230 150 220 Q 155 235 200 240" fill="#43a047" stroke="#2e7d32" stroke-width="2"/>
+  
+  <!-- Right leaf -->
+  <path d="M 200 240 Q 240 230 250 220 Q 245 235 200 240" fill="#66bb6a" stroke="#2e7d32" stroke-width="2"/>
+  
+  <!-- Top left leaf -->
+  <path d="M 200 210 Q 170 200 165 185 Q 172 200 200 210" fill="#43a047" stroke="#2e7d32" stroke-width="2"/>
+  
+  <!-- Top right leaf -->
+  <path d="M 200 210 Q 230 200 235 185 Q 228 200 200 210" fill="#66bb6a" stroke="#2e7d32" stroke-width="2"/>
+  
+  <!-- Top center leaf -->
+  <ellipse cx="200" cy="190" rx="15" ry="25" fill="#4caf50" stroke="#2e7d32" stroke-width="2"/>
+  
+  <!-- Text -->
+  <text x="200" y="380" font-family="Arial, sans-serif" font-size="16" fill="#2e7d32" text-anchor="middle" font-weight="bold">
+    No Image Available
+  </text>
+</svg>

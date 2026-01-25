@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Login - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        .auth-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Left Side - Pure Forest Image */
+        .auth-left {
+            flex: 1;
+            background: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&q=80') center/cover;
+            position: relative;
+        }
+
+        /* Right Side - Forms */
+        .auth-right {
+            flex: 1;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 450px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .brand-logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            color: #2d5016;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .form-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.2rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .otp-input {
+            width: 55px;
+            height: 55px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #f9f9f9;
+            transition: all 0.3s;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 80, 22, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .form-footer a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .form-footer a:hover {
+            color: #2d5016;
+        }
+
+        .timer {
+            display: inline-block;
+            background: #f0f8f0;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #2d5016;
+            margin: 1rem 0;
+            font-size: 1rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .back-btn:hover {
+            gap: 12px;
+            color: #2d5016;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .email-display {
+            color: #2d5016;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .auth-left {
+                display: none;
+            }
+
+            .auth-right {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 1rem;
+            }
+
+            .brand-title {
+                font-size: 2rem;
+            }
+
+            .form-header h2 {
+                font-size: 1.3rem;
+            }
+
+            .otp-input {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+
+            .otp-inputs {
+                gap: 8px;
+            }
+        }
+
+        .loading {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Left Side - Pure Forest Image -->
+        <div class="auth-left"></div>
+
+        <!-- Right Side - Forms -->
+        <div class="auth-right">
+            <div class="form-container">
+                <!-- Brand Header -->
+                <div class="form-header">
+                    <div class="brand-logo">🌱</div>
+                    <h1 class="brand-title">PlantPulse</h1>
+                    <h2 id="stepTitle">OTP Login</h2>
+                    <p id="stepDescription">Sign in securely with a one-time password</p>
+                </div>
+
+                <!-- Alerts -->
+                <div id="alert" class="alert"></div>
+
+                <!-- Step 1: Email Input -->
+                <div id="emailStep" class="form-step active">
+                    <form id="emailForm">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">📧</span>
+                                <input 
+                                    type="email" 
+                                    class="form-control" 
+                                    id="email" 
+                                    placeholder="your@email.com"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="sendOtpBtn">
+                            Send OTP
+                        </button>
+                    </form>
+
+                    <div class="form-footer">
+                        <a href="../user/login.html">← Back to Password Login</a>
+                    </div>
+                </div>
+
+                <!-- Step 2: OTP Verification -->
+                <div id="otpStep" class="form-step">
+                    <a href="#" class="back-btn" onclick="backToEmail(); return false;">
+                        ← Change Email
+                    </a>
+
+                    <p class="text-muted text-center" style="margin-bottom: 1.5rem;">
+                        We've sent a 6-digit code to<br>
+                        <span class="email-display" id="displayEmail"></span>
+                    </p>
+
+                    <form id="otpForm">
+                        <div class="otp-inputs">
+                            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                        </div>
+
+                        <div class="text-center">
+                            <div class="timer" id="timer">⏱️ 05:00</div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="verifyOtpBtn">
+                            Verify & Login
+                        </button>
+
+                        <button type="button" class="btn-secondary" id="resendOtpBtn" disabled>
+                            Resend OTP
+                        </button>
+                    </form>
+                </div>
+
+                <div class="form-footer" style="margin-top: 2rem;">
+                    <a href="/PlantPulse/index.html">← Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        let currentEmail = '';
+        let timerInterval;
+        let timeLeft = 300; // 5 minutes
+
+        // Alert functions
+        function showAlert(message, type = 'error') {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            
+            setTimeout(() => hideAlert(), 5000);
+        }
+
+        function hideAlert() {
+            const alert = document.getElementById('alert');
+            alert.classList.remove('show');
+        }
+
+        // Email form submission
+        document.getElementById('emailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            Validator.clearError('email');
+            
+            const email = document.getElementById('email').value.trim();
+            const sendOtpBtn = document.getElementById('sendOtpBtn');
+            
+            if (Validator.isEmpty(email)) {
+                Validator.showError('email', 'Email is required');
+                return;
+            }
+            
+            if (!Validator.isValidEmail(email)) {
+                Validator.showError('email', 'Please enter a valid email');
+                return;
+            }
+
+            sendOtpBtn.classList.add('loading');
+            sendOtpBtn.innerHTML = '<span class="spinner"></span> Sending OTP...';
+
+            try {
+                const response = await API.post('otp/send', { email });
+                
+                if (response.success) {
+                    currentEmail = email;
+                    document.getElementById('displayEmail').textContent = email;
+                    
+                    // Update header
+                    document.getElementById('stepTitle').textContent = 'Verify OTP';
+                    document.getElementById('stepDescription').textContent = 'Enter the code we sent to your email';
+                    
+                    // Switch to OTP step
+                    document.getElementById('emailStep').classList.remove('active');
+                    document.getElementById('otpStep').classList.add('active');
+                    
+                    // Start timer
+                    startTimer();
+                    
+                    // Focus first OTP input
+                    document.querySelector('.otp-input').focus();
+                    
+                    showAlert('OTP sent successfully! Check your email.', 'success');
+                } else {
+                    showAlert(response.message || 'Failed to send OTP');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Failed to send OTP. Please try again.');
+            } finally {
+                sendOtpBtn.classList.remove('loading');
+                sendOtpBtn.textContent = 'Send OTP';
+            }
+        });
+
+        // OTP input handling
+        const otpInputs = document.querySelectorAll('.otp-input');
+        
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                
+                // Only allow numbers
+                if (!/^\d*$/.test(value)) {
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Move to next input
+                if (value && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                // Move to previous input on backspace
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').slice(0, 6);
+                
+                if (/^\d+$/.test(pastedData)) {
+                    pastedData.split('').forEach((char, i) => {
+                        if (otpInputs[i]) {
+                            otpInputs[i].value = char;
+                        }
+                    });
+                    otpInputs[Math.min(pastedData.length, 5)].focus();
+                }
+            });
+        });
+
+        // OTP form submission
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+            
+            if (otp.length !== 6) {
+                showAlert('Please enter the complete 6-digit OTP');
+                return;
+            }
+
+            const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+            verifyOtpBtn.classList.add('loading');
+            verifyOtpBtn.innerHTML = '<span class="spinner"></span> Verifying...';
+
+            try {
+                const response = await API.post('otp/verify', { 
+                    email: currentEmail, 
+                    otp: otp 
+                });
+                
+                if (response.success && response.data) {
+                    API.setToken(response.data.token);
+                    API.setUser(response.data.user);
+                    
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    setTimeout(() => {
+                        if (response.data.user.role === 'admin') {
+                            window.location.href = '../admin/dashboard.html';
+                        } else {
+                            window.location.href = '../user/plants.html';
+                        }
+                    }, 1000);
+                } else {
+                    showAlert(response.message || 'Invalid OTP. Please try again.');
+                    otpInputs.forEach(input => input.value = '');
+                    otpInputs[0].focus();
+                }
+            } catch (error) {
+                showAlert(error.message || 'Verification failed. Please try again.');
+                otpInputs.forEach(input => input.value = '');
+                otpInputs[0].focus();
+            } finally {
+                verifyOtpBtn.classList.remove('loading');
+                verifyOtpBtn.textContent = 'Verify & Login';
+            }
+        });
+
+        // Resend OTP
+        document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+            const resendOtpBtn = document.getElementById('resendOtpBtn');
+            resendOtpBtn.classList.add('loading');
+            resendOtpBtn.innerHTML = '<span class="spinner"></span> Sending...';
+
+            try {
+                const response = await API.post('otp/send', { email: currentEmail });
+                
+                if (response.success) {
+                    showAlert('OTP resent successfully!', 'success');
+                    
+                    // Reset timer
+                    clearInterval(timerInterval);
+                    timeLeft = 300;
+                    startTimer();
+                    
+                    // Clear OTP inputs
+                    otpInputs.forEach(input => input.value = '');
+                    otpInputs[0].focus();
+                } else {
+                    showAlert(response.message || 'Failed to resend OTP');
+                }
+            } catch (error) {
+                showAlert(error.message || 'Failed to resend OTP. Please try again.');
+            } finally {
+                resendOtpBtn.classList.remove('loading');
+                resendOtpBtn.textContent = 'Resend OTP';
+            }
+        });
+
+        // Timer function
+        function startTimer() {
+            const timerElement = document.getElementById('timer');
+            const resendBtn = document.getElementById('resendOtpBtn');
+            
+            resendBtn.disabled = true;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                timerElement.textContent = `⏱️ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerElement.textContent = '⏱️ Expired';
+                    resendBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // Back to email
+        function backToEmail() {
+            clearInterval(timerInterval);
+            
+            // Update header
+            document.getElementById('stepTitle').textContent = 'OTP Login';
+            document.getElementById('stepDescription').textContent = 'Sign in securely with a one-time password';
+            
+            document.getElementById('otpStep').classList.remove('active');
+            document.getElementById('emailStep').classList.add('active');
+            otpInputs.forEach(input => input.value = '');
+            timeLeft = 300;
+            hideAlert();
+        }
+
+        // Check if already logged in
+        if (API.isAuthenticated()) {
+            const user = API.getUser();
+            if (user.role === 'admin') {
+                window.location.href = '../admin/dashboard.html';
+            } else {
+                window.location.href = '../user/plants.html';
+            }
+        }
+    </script>
+</body>
+</html>

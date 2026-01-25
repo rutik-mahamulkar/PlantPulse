@@ -1,0 +1,333 @@
+/**
+ * PlantPulse 100% Responsive System
+ * Support for 320px to 4K+ displays
+ */
+
+/* ========== FLUID TYPOGRAPHY ========== */
+:root {
+    /* Fluid font sizes using clamp() */
+    --fluid-xs: clamp(0.7rem, 0.5vw + 0.6rem, 0.75rem);
+    --fluid-sm: clamp(0.8rem, 0.6vw + 0.7rem, 0.875rem);
+    --fluid-base: clamp(0.9rem, 0.8vw + 0.8rem, 1rem);
+    --fluid-lg: clamp(1rem, 1vw + 0.9rem, 1.125rem);
+    --fluid-xl: clamp(1.1rem, 1.2vw + 1rem, 1.25rem);
+    --fluid-2xl: clamp(1.25rem, 1.5vw + 1.1rem, 1.5rem);
+    --fluid-3xl: clamp(1.5rem, 2vw + 1.3rem, 1.875rem);
+    --fluid-4xl: clamp(1.875rem, 2.5vw + 1.5rem, 2.25rem);
+    --fluid-5xl: clamp(2.25rem, 3vw + 1.8rem, 3rem);
+    --fluid-6xl: clamp(2.75rem, 4vw + 2rem, 3.75rem);
+    
+    /* Fluid spacing */
+    --fluid-space-xs: clamp(0.25rem, 0.5vw, 0.5rem);
+    --fluid-space-sm: clamp(0.5rem, 1vw, 1rem);
+    --fluid-space-md: clamp(1rem, 2vw, 1.5rem);
+    --fluid-space-lg: clamp(1.5rem, 3vw, 2rem);
+    --fluid-space-xl: clamp(2rem, 4vw, 3rem);
+    --fluid-space-2xl: clamp(3rem, 6vw, 4rem);
+    
+    /* Container widths */
+    --container-xs: 320px;
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1280px;
+    --container-2xl: 1536px;
+    --container-3xl: 1920px;
+    --container-4xl: 2560px;
+}
+
+/* ========== SAFE AREA INSETS (Notched Devices) ========== */
+body {
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+}
+
+/* ========== HIGH DPI DISPLAY SUPPORT ========== */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* ========== TOUCH DEVICE OPTIMIZATIONS ========== */
+@media (hover: none) and (pointer: coarse) {
+    /* Larger touch targets */
+    button, a, input, select, textarea {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    /* Remove hover effects on touch devices */
+    *:hover {
+        transition: none;
+    }
+    
+    /* Prevent text selection on buttons */
+    button {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
+    }
+}
+
+/* ========== RESPONSIVE BREAKPOINTS ========== */
+
+/* Extra Small Devices (320px - 479px) */
+@media (min-width: 320px) and (max-width: 479px) {
+    :root {
+        --container-padding: 1rem;
+    }
+    
+    .hide-xs { display: none !important; }
+    .show-xs { display: block !important; }
+}
+
+/* Small Devices (480px - 639px) */
+@media (min-width: 480px) and (max-width: 639px) {
+    :root {
+        --container-padding: 1.25rem;
+    }
+    
+    .hide-sm { display: none !important; }
+    .show-sm { display: block !important; }
+}
+
+/* Medium Devices (640px - 767px) */
+@media (min-width: 640px) and (max-width: 767px) {
+    :root {
+        --container-padding: 1.5rem;
+    }
+    
+    .hide-md { display: none !important; }
+    .show-md { display: block !important; }
+}
+
+/* Large Devices (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    :root {
+        --container-padding: 2rem;
+    }
+    
+    .hide-lg { display: none !important; }
+    .show-lg { display: block !important; }
+}
+
+/* Extra Large Devices (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    :root {
+        --container-padding: 2.5rem;
+    }
+    
+    .hide-xl { display: none !important; }
+    .show-xl { display: block !important; }
+}
+
+/* 2XL Devices (1280px - 1535px) */
+@media (min-width: 1280px) and (max-width: 1535px) {
+    :root {
+        --container-padding: 3rem;
+    }
+    
+    .hide-2xl { display: none !important; }
+    .show-2xl { display: block !important; }
+}
+
+/* 3XL Devices (1536px - 1919px) */
+@media (min-width: 1536px) and (max-width: 1919px) {
+    :root {
+        --container-padding: 3.5rem;
+    }
+    
+    .hide-3xl { display: none !important; }
+    .show-3xl { display: block !important; }
+}
+
+/* 4K Devices (1920px+) */
+@media (min-width: 1920px) {
+    :root {
+        --container-padding: 4rem;
+    }
+    
+    .hide-4xl { display: none !important; }
+    .show-4xl { display: block !important; }
+}
+
+/* ========== LANDSCAPE MODE SUPPORT ========== */
+@media (orientation: landscape) and (max-height: 500px) {
+    /* Reduce vertical spacing in landscape */
+    .navbar {
+        padding: 0.75rem 0;
+    }
+    
+    .page-header {
+        margin-bottom: 1.5rem;
+    }
+    
+    .container {
+        padding-top: 80px;
+    }
+}
+
+/* ========== ADAPTIVE GRID SYSTEM ========== */
+.grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: var(--fluid-space-md);
+}
+
+.grid-auto-sm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: var(--fluid-space-sm);
+}
+
+.grid-auto-lg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+    gap: var(--fluid-space-lg);
+}
+
+/* ========== RESPONSIVE UTILITY CLASSES ========== */
+
+/* Display */
+.d-none { display: none !important; }
+.d-block { display: block !important; }
+.d-inline { display: inline !important; }
+.d-inline-block { display: inline-block !important; }
+.d-flex { display: flex !important; }
+.d-grid { display: grid !important; }
+
+/* Flex utilities */
+.flex-row { flex-direction: row !important; }
+.flex-column { flex-direction: column !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.flex-nowrap { flex-wrap: nowrap !important; }
+.justify-start { justify-content: flex-start !important; }
+.justify-center { justify-content: center !important; }
+.justify-end { justify-content: flex-end !important; }
+.justify-between { justify-content: space-between !important; }
+.align-start { align-items: flex-start !important; }
+.align-center { align-items: center !important; }
+.align-end { align-items: flex-end !important; }
+
+/* Text alignment */
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+
+/* Spacing utilities */
+.m-0 { margin: 0 !important; }
+.m-auto { margin: auto !important; }
+.mt-auto { margin-top: auto !important; }
+.mb-auto { margin-bottom: auto !important; }
+.p-0 { padding: 0 !important; }
+
+/* Width utilities */
+.w-full { width: 100% !important; }
+.w-auto { width: auto !important; }
+.w-screen { width: 100vw !important; }
+.max-w-full { max-width: 100% !important; }
+
+/* Height utilities */
+.h-full { height: 100% !important; }
+.h-auto { height: auto !important; }
+.h-screen { height: 100vh !important; }
+.min-h-screen { min-height: 100vh !important; }
+
+/* ========== RESPONSIVE IMAGES ========== */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.img-fluid {
+    width: 100%;
+    height: auto;
+}
+
+.img-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.img-contain {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ========== RESPONSIVE CONTAINERS ========== */
+.container-fluid {
+    width: 100%;
+    padding-right: var(--container-padding, 1rem);
+    padding-left: var(--container-padding, 1rem);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.container-responsive {
+    width: 100%;
+    max-width: var(--container-2xl);
+    padding-right: var(--container-padding, 2rem);
+    padding-left: var(--container-padding, 2rem);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+/* ========== ASPECT RATIO UTILITIES ========== */
+.aspect-square { aspect-ratio: 1 / 1; }
+.aspect-video { aspect-ratio: 16 / 9; }
+.aspect-4-3 { aspect-ratio: 4 / 3; }
+.aspect-21-9 { aspect-ratio: 21 / 9; }
+
+/* ========== PRINT STYLES ========== */
+@media print {
+    .no-print { display: none !important; }
+    
+    body {
+        background: white;
+        color: black;
+    }
+    
+    a {
+        text-decoration: underline;
+    }
+    
+    .navbar, .sidebar, .modal { display: none !important; }
+}
+
+/* ========== REDUCED MOTION ========== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ========== DARK MODE ========== */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-primary: #1a1a1a;
+        --text-primary: #ffffff;
+    }
+}
+
+/* ========== HIGH CONTRAST MODE ========== */
+@media (prefers-contrast: high) {
+    * {
+        border-width: 2px;
+    }
+    
+    button, a {
+        text-decoration: underline;
+    }
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedbacks - PlantPulse Admin</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌱 PlantPulse</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="plants.html" class="nav-link">
+                    <span class="icon">🌿</span>
+                    <span>Plants</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="icon">📦</span>
+                    <span>Orders</span>
+                </a>
+                <a href="users.html" class="nav-link">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="payments.html" class="nav-link">
+                    <span class="icon">💳</span>
+                    <span>Manage Payments</span>
+                </a>
+                <a href="feedbacks.html" class="nav-link active">
+                    <span class="icon">💬</span>
+                    <span>Feedbacks</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="btn-logout">
+                    <span class="icon">🏠</span>
+                    <span>Back to Home</span>
+                </a>
+                <a href="#" onclick="logout()" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Customer Feedbacks & Reviews</h1>
+                <button onclick="exportFeedbacksPDF()" class="btn-export" title="Export to PDF">
+                    📄 Export PDF
+                </button>
+            </header>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fff3e0;">⭐</div>
+                    <div class="stat-info">
+                        <h3 id="avgRating">0.0</h3>
+                        <p>Average Rating</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e8f5e9;">💬</div>
+                    <div class="stat-info">
+                        <h3 id="totalReviews">0</h3>
+                        <p>Total Reviews</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <select id="ratingFilter" onchange="displayReviews()" style="padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px;">
+                        <option value="">All Ratings</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="card">
+                <div id="reviewsList"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/report-generator.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        Auth.requireAuth();
+        const user = Auth.getUser();
+        if (user.role !== 'admin') {
+            alert('Access denied');
+            window.location.href = '../../index.html';
+        }
+
+        let allReviews = [];
+
+        async function loadReviews() {
+            try {
+                const response = await API.get('admin/reviews');
+                allReviews = response.data || [];
+                
+                // Calculate stats
+                if (allReviews.length > 0) {
+                    const avgRating = allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length;
+                    document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+                }
+                document.getElementById('totalReviews').textContent = allReviews.length;
+                
+                displayReviews();
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><h3>No reviews yet</h3></div>';
+            }
+        }
+
+        function displayReviews() {
+            let filtered = [...allReviews];
+            
+            const ratingFilter = document.getElementById('ratingFilter').value;
+            
+            if (ratingFilter) {
+                filtered = filtered.filter(r => r.rating == ratingFilter);
+            }
+            
+            const container = document.getElementById('reviewsList');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>No reviews found</h3></div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(review => `
+                <div style="border-bottom: 2px solid #f0f0f0; padding: 1.5rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div>
+                            <div style="color: #ffa500; font-size: 1.2rem; margin-bottom: 0.5rem;">
+                                ${'⭐'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}
+                            </div>
+                            <p><strong>${review.username}</strong> reviewed <strong>${review.plant_name}</strong></p>
+                            <p style="color: #666; font-size: 0.9rem;">${new Date(review.created_at).toLocaleDateString()}</p>
+                        </div>
+                        <button class="btn btn-danger btn-sm" onclick="deleteReview(${review.review_id})">Delete</button>
+                    </div>
+                    ${review.review_text ? `
+                        <p style="color: #333; line-height: 1.6;">${review.review_text}</p>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function deleteReview(reviewId) {
+            if (!confirm('Delete this review?')) return;
+            
+            try {
+                await API.delete(`admin/reviews/${reviewId}`);
+                alert('Review deleted successfully');
+                loadReviews();
+            } catch (error) {
+                alert('Error deleting review: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        function logout() {
+            Auth.logout();
+        }
+
+        // Export feedbacks report
+        async function exportFeedbacksPDF() {
+            try {
+                if (allReviews.length === 0) {
+                    alert('No feedbacks data to export. Please wait for data to load.');
+                    return;
+                }
+                window.reportGenerator.generateFeedbacksReport(allReviews);
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        loadReviews();
+    </script>
+</body>
+</html>

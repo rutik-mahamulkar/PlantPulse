@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .chart-card h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌱 PlantPulse</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="plants.html" class="nav-link">
+                    <span class="icon">🌿</span>
+                    <span>Plants</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="icon">📦</span>
+                    <span>Orders</span>
+                </a>
+                <a href="users.html" class="nav-link">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="payments.html" class="nav-link">
+                    <span class="icon">💳</span>
+                    <span>Manage Payments</span>
+                </a>
+                <a href="feedbacks.html" class="nav-link">
+                    <span class="icon">💬</span>
+                    <span>Feedbacks</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="btn-logout">
+                    <span class="icon">🏠</span>
+                    <span>Back to Home</span>
+                </a>
+                <a href="#" onclick="logout()" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <button onclick="exportDashboardPDF()" class="btn-export" title="Export to PDF">
+                        📄 Export PDF
+                    </button>
+                    <div class="user-info">
+                        <span id="adminName">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e3f2fd;">📦</div>
+                    <div class="stat-info">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e8f5e9;">🌿</div>
+                    <div class="stat-info">
+                        <h3 id="totalPlants">0</h3>
+                        <p>Total Plants</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fff3e0;">👥</div>
+                    <div class="stat-info">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f3e5f5;">💰</div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">₹0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>📈 Monthly Revenue</h3>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>📊 Order Status</h3>
+                    <div class="chart-container">
+                        <canvas id="orderStatusChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>🌿 Plants by Category</h3>
+                    <div class="chart-container">
+                        <canvas id="categorySalesChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>🏆 Top Sold Plants</h3>
+                    <div class="chart-container">
+                        <canvas id="topPlantsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders & Low Stock -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h2>Recent Orders</h2>
+                    <div id="recentOrders" class="table-container">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <h2>Low Stock Alert</h2>
+                    <div id="lowStock" class="table-container">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/report-generator.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        // Check admin authentication
+        Auth.requireAuth();
+        const user = Auth.getUser();
+        if (user.role !== 'admin') {
+            alert('Access denied. Admin only.');
+            window.location.href = '../../index.html';
+        }
+
+        document.getElementById('adminName').textContent = user.username;
+
+        async function loadDashboardData() {
+            try {
+                console.log('Loading dashboard data...');
+                console.log('API Base URL:', API.baseURL);
+                
+                // Load stats
+                const statsResponse = await API.get('admin/stats');
+                console.log('Stats Response:', statsResponse);
+                
+                const stats = statsResponse.data;
+
+                document.getElementById('totalOrders').textContent = stats.total_orders || 0;
+                document.getElementById('totalPlants').textContent = stats.total_plants || 0;
+                document.getElementById('totalUsers').textContent = stats.total_users || 0;
+                document.getElementById('totalRevenue').textContent = '₹' + (parseFloat(stats.total_revenue || 0).toFixed(2));
+
+                // Load recent orders
+                loadRecentOrders();
+                
+                // Load low stock
+                loadLowStock();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                console.error('Error details:', error.message);
+                alert('Error loading dashboard data. Check console for details.');
+            }
+        }
+
+        async function loadRecentOrders() {
+            try {
+                const response = await API.get('admin/orders/recent');
+                const orders = response.data || [];
+
+                const container = document.getElementById('recentOrders');
+                if (orders.length === 0) {
+                    container.innerHTML = '<p>No recent orders</p>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${orders.slice(0, 5).map(order => `
+                                <tr>
+                                    <td>${order.order_number}</td>
+                                    <td>${order.username}</td>
+                                    <td>₹${parseFloat(order.total_amount).toFixed(2)}</td>
+                                    <td><span class="badge badge-${order.status}">${order.status}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                document.getElementById('recentOrders').innerHTML = '<p>Error loading orders</p>';
+            }
+        }
+
+        async function loadLowStock() {
+            try {
+                const response = await API.get('admin/plants/low-stock');
+                const plants = response.data || [];
+
+                const container = document.getElementById('lowStock');
+                if (plants.length === 0) {
+                    container.innerHTML = '<p>All plants are well stocked</p>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Plant Name</th>
+                                <th>Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${plants.slice(0, 5).map(plant => `
+                                <tr>
+                                    <td>${plant.plant_name}</td>
+                                    <td><span class="badge badge-danger">${plant.quantity}</span></td>
+                                    <td><a href="plants.html?id=${plant.plant_id}">Restock</a></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                document.getElementById('lowStock').innerHTML = '<p>Error loading stock data</p>';
+            }
+        }
+
+        function logout() {
+            Auth.logout();
+        }
+
+        // Export dashboard report
+        async function exportDashboardPDF() {
+            try {
+                const statsResponse = await API.get('admin/stats');
+                const stats = statsResponse.data;
+                
+                window.reportGenerator.generateDashboardReport({
+                    totalUsers: stats.total_users || 0,
+                    totalPlants: stats.total_plants || 0,
+                    totalOrders: stats.total_orders || 0,
+                    pendingOrders: stats.pending_orders || 0,
+                    totalRevenue: parseFloat(stats.total_revenue || 0).toFixed(2),
+                    totalFeedbacks: stats.total_feedbacks || 0
+                });
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        // Chart instances
+        let revenueChart, orderStatusChart, categorySalesChart, topPlantsChart;
+
+        async function loadChartData() {
+            try {
+                const response = await API.get('admin/chart-data');
+                const data = response.data;
+
+                renderRevenueChart(data.monthly_revenue || []);
+                renderOrderStatusChart(data.order_status || []);
+                renderCategorySalesChart(data.category_sales || []);
+                renderTopPlantsChart(data.top_plants || []);
+            } catch (error) {
+                console.error('Error loading chart data:', error);
+            }
+        }
+
+        function renderRevenueChart(data) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+
+            revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.month_name || d.month),
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: data.map(d => parseFloat(d.revenue)),
+                        backgroundColor: 'rgba(76, 175, 80, 0.7)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => '₹' + v } }
+                    }
+                }
+            });
+        }
+
+        function renderOrderStatusChart(data) {
+            const ctx = document.getElementById('orderStatusChart').getContext('2d');
+            if (orderStatusChart) orderStatusChart.destroy();
+
+            const colors = {
+                'pending': '#FFC107',
+                'processing': '#2196F3',
+                'shipped': '#9C27B0',
+                'delivered': '#4CAF50',
+                'cancelled': '#F44336'
+            };
+
+            orderStatusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(d => d.status.charAt(0).toUpperCase() + d.status.slice(1)),
+                    datasets: [{
+                        data: data.map(d => parseInt(d.count)),
+                        backgroundColor: data.map(d => colors[d.status] || '#999'),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, padding: 10 } }
+                    }
+                }
+            });
+        }
+
+        function renderCategorySalesChart(data) {
+            const ctx = document.getElementById('categorySalesChart').getContext('2d');
+            if (categorySalesChart) categorySalesChart.destroy();
+
+            const colors = ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#E91E63', '#00BCD4', '#795548', '#607D8B', '#FF5722', '#3F51B5'];
+
+            categorySalesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.category_name || 'Uncategorized'),
+                    datasets: [{
+                        label: 'Plants Count',
+                        data: data.map(d => parseInt(d.plant_count)),
+                        backgroundColor: colors.slice(0, data.length),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function renderTopPlantsChart(data) {
+            const ctx = document.getElementById('topPlantsChart').getContext('2d');
+            if (topPlantsChart) topPlantsChart.destroy();
+
+            if (!data || data.length === 0) {
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#999';
+                ctx.textAlign = 'center';
+                ctx.fillText('No sales data available', ctx.canvas.width / 2, ctx.canvas.height / 2);
+                return;
+            }
+
+            topPlantsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.plant_name.length > 12 ? d.plant_name.substring(0, 12) + '...' : d.plant_name),
+                    datasets: [{
+                        label: 'Units Sold',
+                        data: data.map(d => parseInt(d.total_sold)),
+                        backgroundColor: 'rgba(33, 150, 243, 0.7)',
+                        borderColor: 'rgba(33, 150, 243, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        loadDashboardData();
+        loadChartData();
+    </script>
+</body>
+</html>

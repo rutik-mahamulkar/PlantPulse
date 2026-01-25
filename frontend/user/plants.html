@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Plants - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/components/navbar.css">
+    <link rel="stylesheet" href="../assets/css/plants-modern.css">
+</head>
+<body>
+    <!-- Navbar will be injected here by navbar.js -->
+
+    <main class="container">
+        <section class="page-header">
+            <h1>Browse Our Plants</h1>
+            <p>Discover the perfect plants for your home and garden</p>
+            <div class="results-count" id="resultsCount" style="margin-top: 1rem; font-size: 1.1rem; color: rgba(255, 255, 255, 0.9); font-weight: 600;">
+                Loading plants...
+            </div>
+        </section>
+
+        <div class="plants-layout">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar">
+                <h3>Filters</h3>
+                
+                <div class="filter-group">
+                    <h4>Category</h4>
+                    <div id="categoryFilters"></div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Price Range</h4>
+                    <select id="priceFilter" onchange="applyFilters()">
+                        <option value="">All Prices</option>
+                        <option value="0-200">Under ₹200</option>
+                        <option value="200-500">₹200 - ₹500</option>
+                        <option value="500-1000">₹500 - ₹1000</option>
+                        <option value="1000+">Above ₹1000</option>
+                    </select>
+                </div>
+
+                <button onclick="clearFilters()" class="btn-secondary">Clear Filters</button>
+            </aside>
+
+            <!-- Plants Grid -->
+            <div class="plants-content">
+                <div class="plants-toolbar">
+                    <input type="text" id="searchInput" placeholder="Search plants..." onkeyup="applyFilters()">
+                    <select id="sortBy" onchange="applyFilters()">
+                        <option value="name">Sort by Name</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="newest">Newest First</option>
+                    </select>
+                </div>
+
+                <div id="plantsGrid" class="plants-grid">
+                    <p>Loading plants...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script>
+        let allPlants = [];
+        let allCategories = [];
+        let selectedCategories = [];
+
+        async function loadCategories() {
+            try {
+                const response = await API.get('plants/categories');
+                allCategories = response.data || [];
+                
+                const container = document.getElementById('categoryFilters');
+                container.innerHTML = allCategories.map(cat => `
+                    <label>
+                        <input type="checkbox" value="${cat.category_id}" onchange="toggleCategory(${cat.category_id})">
+                        ${cat.name}
+                    </label>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        async function loadPlants() {
+            try {
+                const response = await API.get('plants');
+                allPlants = response.data || [];
+                applyFilters();
+            } catch (error) {
+                console.error('Error loading plants:', error);
+                document.getElementById('plantsGrid').innerHTML = '<p>Error loading plants</p>';
+            }
+        }
+
+        function toggleCategory(categoryId) {
+            const index = selectedCategories.indexOf(categoryId);
+            if (index > -1) {
+                selectedCategories.splice(index, 1);
+            } else {
+                selectedCategories.push(categoryId);
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let filtered = [...allPlants];
+            
+            // Search filter
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            if (search) {
+                filtered = filtered.filter(p => 
+                    p.plant_name.toLowerCase().includes(search) ||
+                    (p.scientific_name && p.scientific_name.toLowerCase().includes(search))
+                );
+            }
+            
+            // Category filter
+            if (selectedCategories.length > 0) {
+                filtered = filtered.filter(p => selectedCategories.includes(parseInt(p.category_id)));
+            }
+            
+            // Price filter
+            const priceRange = document.getElementById('priceFilter').value;
+            if (priceRange) {
+                if (priceRange === '1000+') {
+                    filtered = filtered.filter(p => parseFloat(p.price) >= 1000);
+                } else {
+                    const [min, max] = priceRange.split('-').map(Number);
+                    filtered = filtered.filter(p => {
+                        const price = parseFloat(p.price);
+                        return price >= min && price <= max;
+                    });
+                }
+            }
+            
+            // Sort
+            const sortBy = document.getElementById('sortBy').value;
+            if (sortBy === 'name') {
+                filtered.sort((a, b) => a.plant_name.localeCompare(b.plant_name));
+            } else if (sortBy === 'price-low') {
+                filtered.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+            } else if (sortBy === 'price-high') {
+                filtered.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
+            } else if (sortBy === 'newest') {
+                filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            }
+            
+            displayPlants(filtered);
+        }
+
+        function displayPlants(plants) {
+            const grid = document.getElementById('plantsGrid');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            // Update results count
+            if (plants.length === 0) {
+                resultsCount.innerHTML = '🔍 No plants found matching your criteria';
+                resultsCount.style.color = 'rgba(255, 255, 255, 0.7)';
+                grid.innerHTML = '<p>No plants found matching your criteria</p>';
+                return;
+            }
+            
+            resultsCount.innerHTML = `🌿 Showing <strong>${plants.length}</strong> ${plants.length === 1 ? 'plant' : 'plants'}`;
+            resultsCount.style.color = 'rgba(255, 255, 255, 0.9)';
+            
+            grid.innerHTML = plants.map(plant => {
+                const stockClass = plant.quantity > 10 ? 'in-stock' : plant.quantity > 0 ? 'low-stock' : 'out-of-stock';
+                const stockText = plant.quantity > 10 ? 'In Stock' : plant.quantity > 0 ? 'Low Stock' : 'Out of Stock';
+                
+                return `
+                    <div class="plant-card">
+                        <img src="${plant.image_url || '../assets/images/placeholder-plant.svg'}" 
+                             alt="${plant.plant_name}" 
+                             class="plant-image"
+                             onerror="this.src='../assets/images/placeholder-plant.svg'">
+                        <div class="plant-info">
+                            <div class="plant-name">${plant.plant_name}</div>
+                            <div class="plant-category">${plant.category_name || 'Uncategorized'}</div>
+                            <div class="plant-price">₹${parseFloat(plant.price).toFixed(2)}</div>
+                            <span class="stock-badge ${stockClass}">${stockText}</span>
+                            <div class="plant-actions">
+                                <button onclick="viewPlant(${plant.plant_id})" class="btn btn-primary">View Details</button>
+                                <button onclick="addToCart(${plant.plant_id})" class="btn btn-icon" ${plant.quantity === 0 ? 'disabled' : ''}>🛒</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('priceFilter').value = '';
+            document.getElementById('sortBy').value = 'name';
+            selectedCategories = [];
+            document.querySelectorAll('#categoryFilters input[type="checkbox"]').forEach(cb => cb.checked = false);
+            applyFilters();
+        }
+
+        function viewPlant(id) {
+            window.location.href = `plant-detail.html?id=${id}`;
+        }
+
+        async function addToCart(plantId) {
+            if (!Auth.isAuthenticated()) {
+                alert('Please login to add items to cart');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                await API.post('cart/add', {
+                    plant_id: plantId,
+                    quantity: 1
+                });
+                alert('Added to cart successfully!');
+            } catch (error) {
+                alert('Error adding to cart: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        // Check for URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const categoryParam = urlParams.get('category');
+        const searchParam = urlParams.get('search');
+        
+        if (categoryParam) {
+            selectedCategories = [parseInt(categoryParam)];
+        }
+        
+        if (searchParam) {
+            document.getElementById('searchInput').value = searchParam;
+        }
+
+        // Navbar is now handled by navbar.js component
+        loadCategories().then(() => {
+            // After categories load, check the checkbox if category param exists
+            if (categoryParam) {
+                const checkbox = document.querySelector(`#categoryFilters input[value="${categoryParam}"]`);
+                if (checkbox) {
+                    checkbox.checked = true;
+                }
+            }
+        });
+        loadPlants();
+    </script>
+</body>
+</html>

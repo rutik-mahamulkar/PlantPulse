@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/components/navbar.css">
+    <link rel="stylesheet" href="../assets/css/plants-modern.css">
+    <style>
+        .order-details-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 120px 2rem 40px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+        }
+
+        .order-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .order-number {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #2d5016;
+        }
+
+        .order-status {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-shipped {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-delivered {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .order-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section h3 {
+            font-size: 1.2rem;
+            color: #2d5016;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .info-section p {
+            margin: 8px 0;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .info-section strong {
+            color: #2d5016;
+        }
+
+        .order-items {
+            margin-top: 30px;
+        }
+
+        .order-items h3 {
+            font-size: 1.5rem;
+            color: #2d5016;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 80px 1fr auto auto;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #f5f5f5;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #2d5016;
+        }
+
+        .item-scientific {
+            color: #666;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .item-quantity {
+            color: #666;
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: #2d5016;
+            font-size: 1.1rem;
+        }
+
+        .order-summary {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d5016;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .order-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .item-row {
+                grid-template-columns: 60px 1fr;
+                gap: 10px;
+            }
+
+            .item-quantity,
+            .item-price {
+                grid-column: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar will be injected here by navbar.js -->
+
+    <div class="order-details-container">
+        <a href="orders.html" class="back-btn">← Back to Orders</a>
+        <div id="orderContent"></div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script>
+        Auth.requireAuth();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('id');
+
+        if (!orderId) {
+            window.location.href = 'orders.html';
+        }
+
+        async function loadOrderDetails() {
+            try {
+                const response = await API.get(`orders/details/${orderId}`);
+                displayOrder(response.data);
+            } catch (error) {
+                console.error('Error loading order:', error);
+                document.getElementById('orderContent').innerHTML = '<div class="order-card"><p>Error loading order details</p></div>';
+            }
+        }
+
+        function displayOrder(order) {
+            const backendUrl = window.location.origin + '/PlantPulse/backend';
+            
+            const container = document.getElementById('orderContent');
+            container.innerHTML = `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-number">${order.order_number}</div>
+                        <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span>
+                    </div>
+
+                    <div class="order-info-grid">
+                        <div class="info-section">
+                            <h3>Order Information</h3>
+                            <p><strong>Order Date:</strong> ${new Date(order.created_at).toLocaleDateString('en-IN', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            })}</p>
+                            <p><strong>Payment Method:</strong> ${order.payment_method.toUpperCase()}</p>
+                            <p><strong>Payment Status:</strong> ${order.payment_status.toUpperCase()}</p>
+                            ${order.delivery_date ? `<p><strong>Delivery Date:</strong> ${new Date(order.delivery_date).toLocaleDateString('en-IN')}</p>` : ''}
+                        </div>
+
+                        <div class="info-section">
+                            <h3>Shipping Address</h3>
+                            <p style="white-space: pre-line;">${order.shipping_address}</p>
+                        </div>
+                    </div>
+
+                    ${order.notes ? `
+                        <div class="info-section">
+                            <h3>Order Notes</h3>
+                            <p>${order.notes}</p>
+                        </div>
+                    ` : ''}
+
+                    <div class="order-items">
+                        <h3>Order Items</h3>
+                        ${order.items.map(item => {
+                            // Use image_url if available, otherwise try parsing images JSON, fallback to placeholder
+                            let imageUrl = '../assets/images/placeholder-plant.svg';
+                            
+                            if (item.image_url) {
+                                imageUrl = item.image_url;
+                            } else if (item.images) {
+                                try {
+                                    const images = JSON.parse(item.images);
+                                    if (images.length > 0) {
+                                        imageUrl = backendUrl + '/uploads/plants/' + images[0];
+                                    }
+                                } catch (e) {
+                                    console.error('Error parsing images:', e);
+                                }
+                            }
+
+                            return `
+                                <div class="item-row">
+                                    <img src="${imageUrl}" alt="${item.plant_name}" class="item-image" onerror="this.src='../assets/images/placeholder-plant.svg'">
+                                    <div>
+                                        <div class="item-name">${item.plant_name}</div>
+                                        ${item.scientific_name ? `<div class="item-scientific">${item.scientific_name}</div>` : ''}
+                                    </div>
+                                    <div class="item-quantity">Qty: ${item.quantity}</div>
+                                    <div class="item-price">₹${parseFloat(item.total).toFixed(2)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="order-summary">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>₹${parseFloat(order.total_amount).toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>₹${parseFloat(order.total_amount).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Navbar is now handled by navbar.js component
+        loadOrderDetails();
+    </script>
+</body>
+</html>

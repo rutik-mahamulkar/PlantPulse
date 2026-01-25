@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Plant Details - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css?v=2.0">
+    <link rel="stylesheet" href="../assets/css/style.css?v=2.0">
+    <link rel="stylesheet" href="../assets/css/components/navbar.css?v=2.0">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=2.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f5e9 100%) !important;
+            min-height: 100vh;
+        }
+
+        .product-detail-container {
+            max-width: 1400px !important;
+            margin: 100px auto 50px !important;
+            padding: 0 20px !important;
+        }
+
+        .breadcrumb {
+            margin-bottom: 30px !important;
+            font-size: 14px !important;
+            color: #666 !important;
+            background: white !important;
+            padding: 15px 25px !important;
+            border-radius: 10px !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important;
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .product-detail {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 50px !important;
+            background: white !important;
+            padding: 50px !important;
+            border-radius: 20px !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08) !important;
+        }
+
+        .product-image-section {
+            position: relative;
+        }
+
+        .product-main-image {
+            width: 100% !important;
+            height: 550px !important;
+            object-fit: cover !important;
+            border-radius: 20px !important;
+            border: 3px solid #e8f5e9 !important;
+            box-shadow: 0 8px 30px rgba(45, 80, 22, 0.15) !important;
+            transition: transform 0.3s, box-shadow 0.3s !important;
+        }
+
+        .product-main-image:hover {
+            transform: scale(1.02) !important;
+            box-shadow: 0 12px 40px rgba(45, 80, 22, 0.25) !important;
+        }
+
+        .product-info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .product-category {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: var(--primary-color);
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: fit-content;
+            box-shadow: 0 2px 8px rgba(45, 80, 22, 0.15);
+        }
+
+        .product-title {
+            font-size: 42px !important;
+            font-weight: 800 !important;
+            color: #1a3009 !important;
+            margin: 10px 0 !important;
+            line-height: 1.2 !important;
+            letter-spacing: -0.5px !important;
+        }
+
+        .product-scientific {
+            font-size: 19px !important;
+            color: #7a7a7a !important;
+            font-style: italic !important;
+            margin-top: -5px !important;
+            font-weight: 400 !important;
+        }
+
+        .product-price-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+
+        .product-price {
+            font-size: 48px !important;
+            font-weight: 800 !important;
+            color: var(--primary-color) !important;
+            text-shadow: 0 2px 4px rgba(45, 80, 22, 0.1) !important;
+        }
+
+        .product-discount {
+            font-size: 26px;
+            color: #bbb;
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+
+        .discount-badge {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(255, 68, 68, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .product-stock {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .stock-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-low {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .stock-out {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .product-description {
+            line-height: 1.9;
+            color: #444;
+            font-size: 16px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f9f9f9 0%, #f0f7f0 100%);
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .product-description strong {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quantity-selector label {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-add-cart, .btn-buy-now {
+            flex: 1 !important;
+            padding: 18px 35px !important;
+            border: none !important;
+            border-radius: 12px !important;
+            font-size: 17px !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 10px !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            position: relative !important;
+            overflow: visible !important;
+            color: #000000 !important;
+            text-shadow: none !important;
+        }
+
+        .btn-add-cart::before, .btn-buy-now::before {
+            content: '' !important;
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            width: 0 !important;
+            height: 0 !important;
+            border-radius: 50% !important;
+            background: rgba(255,255,255,0.3) !important;
+            transform: translate(-50%, -50%) !important;
+            transition: width 0.6s, height 0.6s !important;
+            z-index: 0 !important;
+        }
+
+        .btn-add-cart:hover::before, .btn-buy-now:hover::before {
+            width: 300px !important;
+            height: 300px !important;
+        }
+
+        .btn-add-cart * {
+            position: relative !important;
+            z-index: 1 !important;
+            color: #000000 !important;
+        }
+
+        .btn-buy-now * {
+            position: relative !important;
+            z-index: 1 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-add-cart {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a3009 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3) !important;
+        }
+
+        .btn-add-cart:hover {
+            transform: translateY(-3px) !important;
+            box-shadow: 0 8px 25px rgba(45, 80, 22, 0.4) !important;
+        }
+
+        .btn-buy-now {
+            background: linear-gradient(135deg, #4CAF50 0%, #2e7d32 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3) !important;
+        }
+
+        .btn-buy-now:hover {
+            transform: translateY(-3px) !important;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4) !important;
+            color: #ffffff !important;
+        }
+
+        .btn-add-cart:disabled, .btn-buy-now:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .product-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .meta-icon {
+            font-size: 24px;
+        }
+
+        .meta-content {
+            flex: 1;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 100px 20px;
+            color: #721c24;
+        }
+
+        /* Star Rating */
+        .star-rating {
+            font-size: 36px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .star-rating .star {
+            color: #ddd;
+            transition: color 0.2s;
+            margin: 0 5px;
+        }
+
+        .star-rating .star:hover,
+        .star-rating .star.active {
+            color: #ffc107;
+        }
+
+        .review-item {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .review-author {
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--text-dark);
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .review-rating {
+            color: #ffc107;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .review-text {
+            color: #555;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .rating-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .rating-bar-fill {
+            flex: 1;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rating-bar-fill-inner {
+            height: 100%;
+            background: #ffc107;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .product-detail {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+
+            .product-main-image {
+                height: 300px;
+            }
+
+            .product-title {
+                font-size: 28px;
+            }
+
+            .product-price {
+                font-size: 32px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .product-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .star-rating {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar will be injected here by navbar.js -->
+
+    <div class="product-detail-container">
+        <div class="breadcrumb">
+            <a href="../../index.html">Home</a> / 
+            <a href="plants.html">Plants</a> / 
+            <span id="breadcrumb-plant">Loading...</span>
+        </div>
+
+        <div id="product-content">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading plant details...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script>
+        // Get plant ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const plantId = urlParams.get('id');
+
+        if (!plantId) {
+            document.getElementById('product-content').innerHTML = `
+                <div class="error-message">
+                    <h2>❌ Plant Not Found</h2>
+                    <p>No plant ID provided.</p>
+                    <a href="plants.html" class="btn-add-cart" style="display: inline-block; margin-top: 20px;">Browse Plants</a>
+                </div>
+            `;
+        } else {
+            loadPlantDetails(plantId);
+        }
+
+        async function loadPlantDetails(id) {
+            try {
+                const response = await API.get(`plants/${id}`);
+                const plant = response.data;
+
+                document.getElementById('breadcrumb-plant').textContent = plant.plant_name;
+                document.title = `${plant.plant_name} - PlantPulse`;
+
+                const imageUrl = plant.image_url || '../assets/images/placeholder-plant.svg';
+                const stockClass = plant.quantity === 0 ? 'stock-out' : plant.quantity <= 10 ? 'stock-low' : 'stock-available';
+                const stockText = plant.quantity === 0 ? '❌ Out of Stock' : plant.quantity <= 10 ? `⚠️ Only ${plant.quantity} left` : `✅ ${plant.quantity} in stock`;
+
+                const hasDiscount = plant.discount && plant.discount > 0;
+                const originalPrice = plant.price;
+                const discountedPrice = hasDiscount ? (plant.price * (1 - plant.discount / 100)).toFixed(2) : plant.price;
+
+                document.getElementById('product-content').innerHTML = `
+                    <div class="product-detail">
+                        <div class="product-image-section">
+                            <img src="${imageUrl}" alt="${plant.plant_name}" class="product-main-image" onerror="this.src='../assets/images/placeholder-plant.svg'">
+                        </div>
+
+                        <div class="product-info-section">
+                            <span class="product-category">${plant.category_name || 'Plants'}</span>
+                            
+                            <h1 class="product-title">${plant.plant_name}</h1>
+                            ${plant.scientific_name ? `<p class="product-scientific">${plant.scientific_name}</p>` : ''}
+
+                            <div class="product-price-section">
+                                <span class="product-price">₹${discountedPrice}</span>
+                                ${hasDiscount ? `
+                                    <span class="product-discount">₹${originalPrice}</span>
+                                    <span class="discount-badge">${plant.discount}% OFF</span>
+                                ` : ''}
+                            </div>
+
+                            <span class="product-stock ${stockClass}">${stockText}</span>
+
+                            ${plant.description ? `
+                                <div class="product-description">
+                                    <strong>About this plant:</strong><br>
+                                    ${plant.description}
+                                </div>
+                            ` : ''}
+
+                            <div class="quantity-selector">
+                                <label>Quantity:</label>
+                                <div class="quantity-controls">
+                                    <button class="quantity-btn" onclick="decreaseQuantity()">−</button>
+                                    <input type="number" id="quantity" class="quantity-input" value="1" min="1" max="${plant.quantity}" readonly>
+                                    <button class="quantity-btn" onclick="increaseQuantity(${plant.quantity})">+</button>
+                                </div>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn-add-cart" onclick="addToCart(${plant.plant_id})" ${plant.quantity === 0 ? 'disabled' : ''} style="color: #000000 !important; font-size: 17px !important; font-weight: 700 !important;">
+                                    🛒 Add to Cart
+                                </button>
+                                <button class="btn-buy-now" onclick="buyNow(${plant.plant_id})" ${plant.quantity === 0 ? 'disabled' : ''} style="color: #ffffff !important; font-size: 17px !important; font-weight: 700 !important;">
+                                    ⚡ Buy Now
+                                </button>
+                            </div>
+
+                            <div class="product-meta">
+                                <div class="meta-item">
+                                    <span class="meta-icon">📦</span>
+                                    <div class="meta-content">
+                                        <div class="meta-label">Availability</div>
+                                        <div class="meta-value">${plant.quantity > 0 ? 'In Stock' : 'Out of Stock'}</div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">🏷️</span>
+                                    <div class="meta-content">
+                                        <div class="meta-label">Category</div>
+                                        <div class="meta-value">${plant.category_name || 'General'}</div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">🚚</span>
+                                    <div class="meta-content">
+                                        <div class="meta-label">Delivery</div>
+                                        <div class="meta-value">Free Shipping</div>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">✅</span>
+                                    <div class="meta-content">
+                                        <div class="meta-label">Guarantee</div>
+                                        <div class="meta-value">7 Days Return</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Section -->
+                    <div style="margin-top: 50px;">
+                        <h2 style="font-size: 28px; margin-bottom: 30px; color: var(--text-dark);">Customer Reviews</h2>
+                        
+                        <div id="reviews-summary" style="background: #f9f9f9; padding: 30px; border-radius: 15px; margin-bottom: 30px;">
+                            <div style="display: flex; align-items: center; gap: 30px; flex-wrap: wrap;">
+                                <div style="text-align: center;">
+                                    <div id="average-rating" style="font-size: 48px; font-weight: 700; color: var(--primary-color);">0.0</div>
+                                    <div id="rating-stars" style="font-size: 24px; color: #ffc107; margin: 10px 0;">☆☆☆☆☆</div>
+                                    <div id="total-reviews" style="color: #666;">0 reviews</div>
+                                </div>
+                                <div style="flex: 1; min-width: 200px;">
+                                    <div id="rating-breakdown"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${API.isAuthenticated() ? `
+                            <div id="review-form" style="background: #f9f9f9; padding: 30px; border-radius: 15px; border: 2px solid var(--primary-color); margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                                <h3 style="margin-bottom: 20px; color: var(--primary-color);">Write a Review</h3>
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Your Rating:</label>
+                                    <div class="star-rating" id="star-rating">
+                                        <span class="star" data-rating="1">☆</span>
+                                        <span class="star" data-rating="2">☆</span>
+                                        <span class="star" data-rating="3">☆</span>
+                                        <span class="star" data-rating="4">☆</span>
+                                        <span class="star" data-rating="5">☆</span>
+                                    </div>
+                                    <input type="hidden" id="rating-value" value="0">
+                                </div>
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Your Review:</label>
+                                    <textarea id="review-text" rows="4" style="width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; font-family: inherit;" placeholder="Share your experience with this plant..."></textarea>
+                                </div>
+                                <button onclick="submitReview(${plant.plant_id})" style="width: auto; padding: 15px 40px; font-size: 16px; margin-top: 10px; background: linear-gradient(135deg, #4CAF50 0%, #2e7d32 100%); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);">
+                                    Submit Review
+                                </button>
+                            </div>
+                        ` : `
+                            <div style="background: #fff3cd; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 30px;">
+                                <p style="margin: 0;">Please <a href="../pages/login.html" style="color: var(--primary-color); font-weight: 600;">login</a> to write a review</p>
+                            </div>
+                        `}
+
+                        <div id="reviews-list"></div>
+                    </div>
+                `;
+
+                // Load reviews
+                loadReviews(plant.plant_id);
+
+                // Initialize star rating
+                initStarRating();
+
+            } catch (error) {
+                console.error('Error loading plant:', error);
+                document.getElementById('product-content').innerHTML = `
+                    <div class="error-message">
+                        <h2>❌ Error Loading Plant</h2>
+                        <p>${error.message || 'Failed to load plant details'}</p>
+                        <a href="plants.html" class="btn-add-cart" style="display: inline-block; margin-top: 20px;">Browse Plants</a>
+                    </div>
+                `;
+            }
+        }
+
+        function decreaseQuantity() {
+            const input = document.getElementById('quantity');
+            if (input.value > 1) {
+                input.value = parseInt(input.value) - 1;
+            }
+        }
+
+        function increaseQuantity(max) {
+            const input = document.getElementById('quantity');
+            if (parseInt(input.value) < max) {
+                input.value = parseInt(input.value) + 1;
+            }
+        }
+
+        async function addToCart(plantId) {
+            if (!API.isAuthenticated()) {
+                alert('Please login to add items to cart');
+                window.location.href = '../pages/login.html';
+                return;
+            }
+
+            const quantity = parseInt(document.getElementById('quantity').value);
+
+            try {
+                await API.post('cart/add', {
+                    plant_id: plantId,
+                    quantity: quantity
+                });
+                alert('Added to cart successfully!');
+            } catch (error) {
+                alert('Error adding to cart: ' + error.message);
+            }
+        }
+
+        async function buyNow(plantId) {
+            if (!API.isAuthenticated()) {
+                alert('Please login to continue');
+                window.location.href = '../pages/login.html';
+                return;
+            }
+
+            const quantity = parseInt(document.getElementById('quantity').value);
+
+            try {
+                await API.post('cart/add', {
+                    plant_id: plantId,
+                    quantity: quantity
+                });
+                window.location.href = 'checkout.html';
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Star Rating Functions
+        function initStarRating() {
+            const stars = document.querySelectorAll('.star-rating .star');
+            const ratingValue = document.getElementById('rating-value');
+
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = this.getAttribute('data-rating');
+                    ratingValue.value = rating;
+                    
+                    stars.forEach(s => {
+                        if (s.getAttribute('data-rating') <= rating) {
+                            s.classList.add('active');
+                            s.textContent = '★';
+                        } else {
+                            s.classList.remove('active');
+                            s.textContent = '☆';
+                        }
+                    });
+                });
+
+                star.addEventListener('mouseenter', function() {
+                    const rating = this.getAttribute('data-rating');
+                    stars.forEach(s => {
+                        if (s.getAttribute('data-rating') <= rating) {
+                            s.textContent = '★';
+                        } else {
+                            s.textContent = '☆';
+                        }
+                    });
+                });
+            });
+
+            document.querySelector('.star-rating').addEventListener('mouseleave', function() {
+                const currentRating = ratingValue.value;
+                stars.forEach(s => {
+                    if (s.getAttribute('data-rating') <= currentRating) {
+                        s.textContent = '★';
+                    } else {
+                        s.textContent = '☆';
+                    }
+                });
+            });
+        }
+
+        // Load Reviews
+        async function loadReviews(plantId) {
+            try {
+                const response = await API.get(`reviews/plant/${plantId}`);
+                const reviews = response.data || [];
+
+                // Calculate statistics
+                const totalReviews = reviews.length;
+                const avgRating = totalReviews > 0 
+                    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+                    : 0;
+
+                // Update summary
+                document.getElementById('average-rating').textContent = avgRating;
+                document.getElementById('rating-stars').innerHTML = getStarDisplay(avgRating);
+                document.getElementById('total-reviews').textContent = `${totalReviews} review${totalReviews !== 1 ? 's' : ''}`;
+
+                // Rating breakdown
+                const ratingCounts = [0, 0, 0, 0, 0];
+                reviews.forEach(r => ratingCounts[r.rating - 1]++);
+
+                let breakdownHTML = '';
+                for (let i = 4; i >= 0; i--) {
+                    const count = ratingCounts[i];
+                    const percentage = totalReviews > 0 ? (count / totalReviews * 100) : 0;
+                    breakdownHTML += `
+                        <div class="rating-bar">
+                            <span style="width: 60px;">${i + 1} ★</span>
+                            <div class="rating-bar-fill">
+                                <div class="rating-bar-fill-inner" style="width: ${percentage}%"></div>
+                            </div>
+                            <span style="width: 40px; text-align: right;">${count}</span>
+                        </div>
+                    `;
+                }
+                document.getElementById('rating-breakdown').innerHTML = breakdownHTML;
+
+                // Display reviews
+                if (reviews.length === 0) {
+                    document.getElementById('reviews-list').innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #999;">
+                            <p style="font-size: 18px;">No reviews yet. Be the first to review this plant!</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('reviews-list').innerHTML = reviews.map(review => `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <span class="review-author">${review.username || 'Anonymous'}</span>
+                                <span class="review-date">${new Date(review.created_at).toLocaleDateString()}</span>
+                            </div>
+                            <div class="review-rating">${getStarDisplay(review.rating)}</div>
+                            <div class="review-text">${review.review_text}</div>
+                        </div>
+                    `).join('');
+                }
+
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                document.getElementById('reviews-list').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #999;">
+                        <p>Unable to load reviews</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Submit Review
+        async function submitReview(plantId) {
+            const rating = parseInt(document.getElementById('rating-value').value);
+            const reviewText = document.getElementById('review-text').value.trim();
+
+            if (rating === 0) {
+                alert('Please select a rating');
+                return;
+            }
+
+            if (!reviewText) {
+                alert('Please write a review');
+                return;
+            }
+
+            try {
+                await API.post('reviews', {
+                    plant_id: plantId,
+                    rating: rating,
+                    review_text: reviewText
+                });
+
+                alert('Review submitted successfully!');
+                
+                // Reset form
+                document.getElementById('rating-value').value = '0';
+                document.getElementById('review-text').value = '';
+                document.querySelectorAll('.star-rating .star').forEach(s => {
+                    s.classList.remove('active');
+                    s.textContent = '☆';
+                });
+
+                // Reload reviews
+                loadReviews(plantId);
+
+            } catch (error) {
+                alert('Error submitting review: ' + error.message);
+            }
+        }
+
+        // Helper function to display stars
+        function getStarDisplay(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+            return '★'.repeat(fullStars) + 
+                   (hasHalfStar ? '⯨' : '') + 
+                   '☆'.repeat(emptyStars);
+        }
+    </script>
+</body>
+</html>

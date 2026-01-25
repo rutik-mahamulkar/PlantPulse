@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Management - PlantPulse Admin</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌱 PlantPulse</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="plants.html" class="nav-link">
+                    <span class="icon">🌿</span>
+                    <span>Plants</span>
+                </a>
+                <a href="orders.html" class="nav-link active">
+                    <span class="icon">📦</span>
+                    <span>Orders</span>
+                </a>
+                <a href="users.html" class="nav-link">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="payments.html" class="nav-link">
+                    <span class="icon">💳</span>
+                    <span>Manage Payments</span>
+                </a>
+                <a href="feedbacks.html" class="nav-link">
+                    <span class="icon">💬</span>
+                    <span>Feedbacks</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="btn-logout">
+                    <span class="icon">🏠</span>
+                    <span>Back to Home</span>
+                </a>
+                <a href="#" onclick="logout()" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Orders Management</h1>
+                <button onclick="exportOrdersPDF()" class="btn-export" title="Export to PDF">
+                    📄 Export PDF
+                </button>
+            </header>
+
+            <!-- Filters -->
+            <div class="card">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <input type="text" id="searchOrder" placeholder="Search by order number or customer..." style="flex: 1; min-width: 200px; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    <select id="paymentMethodFilter" onchange="loadOrders()" style="padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px;">
+                        <option value="">All Payment Methods</option>
+                        <option value="online">UPI/Online</option>
+                        <option value="cod">Cash on Delivery</option>
+                    </select>
+                    <select id="statusFilter" onchange="loadOrders()" style="padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px;">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="card">
+                <div id="ordersTable"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>Order Details</h2>
+                <button class="close-modal" onclick="closeOrderModal()">×</button>
+            </div>
+            <div id="orderDetails"></div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/report-generator.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        Auth.requireAuth();
+        const user = Auth.getUser();
+        if (user.role !== 'admin') {
+            alert('Access denied');
+            window.location.href = '../../index.html';
+        }
+
+        let allOrders = [];
+
+        function getPaymentStatusLabel(paymentStatus, paymentMethod) {
+            // Debug: log the actual values
+            console.log('Payment Status:', paymentStatus, 'Payment Method:', paymentMethod);
+            
+            switch(paymentStatus) {
+                case 'upi':
+                    return 'PENDING'; // UPI payment waiting for approval
+                case 'cod':
+                    return 'COD'; // Cash on delivery
+                case 'paid':
+                    return 'PAID'; // Payment completed
+                case 'failed':
+                    return 'FAILED'; // Payment failed/rejected
+                case 'pending':
+                    return paymentMethod === 'online' ? 'PENDING' : 'COD';
+                case null:
+                case undefined:
+                case '':
+                    return paymentMethod === 'online' ? 'PENDING' : 'COD';
+                default:
+                    return paymentStatus ? paymentStatus.toUpperCase() : 'UNKNOWN';
+            }
+        }
+
+        function getPaymentStatusBadgeClass(paymentStatus, paymentMethod) {
+            const label = getPaymentStatusLabel(paymentStatus, paymentMethod);
+            
+            switch(label) {
+                case 'PAID':
+                    return 'success'; // Green for all PAID statuses
+                case 'PENDING':
+                    return 'warning'; // Yellow for pending
+                case 'FAILED':
+                    return 'danger'; // Red for failed
+                case 'COD':
+                    return 'info'; // Blue for COD
+                default:
+                    return 'secondary'; // Gray for unknown
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await API.get('admin/orders');
+                allOrders = response.data || [];
+                displayOrders();
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        function displayOrders() {
+            let filtered = [...allOrders];
+            
+            const search = document.getElementById('searchOrder').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const paymentMethodFilter = document.getElementById('paymentMethodFilter').value;
+            
+            if (search) {
+                filtered = filtered.filter(o => 
+                    o.order_number.toLowerCase().includes(search) ||
+                    o.username.toLowerCase().includes(search)
+                );
+            }
+            
+            if (statusFilter) {
+                filtered = filtered.filter(o => o.status === statusFilter);
+            }
+            
+            if (paymentMethodFilter) {
+                filtered = filtered.filter(o => o.payment_method === paymentMethodFilter);
+            }
+            
+            const container = document.getElementById('ordersTable');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>No orders found</h3></div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Payment Status</th>
+                            <th>Order Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(order => `
+                            <tr>
+                                <td><strong>${order.order_number}</strong></td>
+                                <td>${order.username}</td>
+                                <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                                <td>₹${parseFloat(order.total_amount).toFixed(2)}</td>
+                                <td><span class="badge badge-${order.payment_method === 'online' ? 'info' : 'secondary'}">${order.payment_method.toUpperCase()}</span></td>
+                                <td><span class="badge badge-${getPaymentStatusBadgeClass(order.payment_status, order.payment_method)}">${getPaymentStatusLabel(order.payment_status, order.payment_method)}</span></td>
+                                <td><span class="badge badge-${order.status}">${order.status}</span></td>
+                                <td class="action-buttons">
+                                    <button class="btn-icon" onclick="viewOrder(${order.order_id})" title="View">👁️</button>
+                                    <select onchange="updateOrderStatus(${order.order_id}, this.value)" style="padding: 0.3rem; border-radius: 4px;">
+                                        <option value="">Update Status</option>
+                                        <option value="processing">Processing</option>
+                                        <option value="shipped">Shipped</option>
+                                        <option value="delivered">Delivered</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function viewOrder(orderId) {
+            try {
+                const response = await API.get(`admin/orders/${orderId}`);
+                const order = response.data;
+                
+                document.getElementById('orderDetails').innerHTML = `
+                    <div style="margin-bottom: 1.5rem;">
+                        <h3 style="color: #2d5016; margin-bottom: 1rem;">Order Information</h3>
+                        <p><strong>Order Number:</strong> ${order.order_number}</p>
+                        <p><strong>Customer:</strong> ${order.username} (${order.email})</p>
+                        <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
+                        <p><strong>Status:</strong> <span class="badge badge-${order.status}">${order.status}</span></p>
+                        <p><strong>Payment Method:</strong> ${order.payment_method}</p>
+                        <p><strong>Payment Status:</strong> <span class="badge badge-${getPaymentStatusBadgeClass(order.payment_status, order.payment_method)}">${getPaymentStatusLabel(order.payment_status, order.payment_method)}</span></p>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <h3 style="color: #2d5016; margin-bottom: 1rem;">Shipping Address</h3>
+                        <p style="white-space: pre-line;">${order.shipping_address}</p>
+                    </div>
+                    
+                    ${order.notes ? `
+                        <div style="margin-bottom: 1.5rem;">
+                            <h3 style="color: #2d5016; margin-bottom: 1rem;">Notes</h3>
+                            <p>${order.notes}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <div>
+                        <h3 style="color: #2d5016; margin-bottom: 1rem;">Order Items</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Plant</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${order.items.map(item => `
+                                    <tr>
+                                        <td>${item.plant_name}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>₹${parseFloat(item.price).toFixed(2)}</td>
+                                        <td>₹${parseFloat(item.total).toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr style="font-weight: bold; background: #f5f7fa;">
+                                    <td colspan="3" style="text-align: right;">Total:</td>
+                                    <td>₹${parseFloat(order.total_amount).toFixed(2)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.getElementById('orderModal').classList.add('active');
+            } catch (error) {
+                alert('Error loading order details');
+            }
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            if (!status) return;
+            
+            if (!confirm(`Update order status to ${status}?`)) {
+                event.target.value = '';
+                return;
+            }
+            
+            try {
+                await API.put(`admin/orders/${orderId}/status`, { status });
+                alert('Order status updated successfully');
+                loadOrders();
+            } catch (error) {
+                alert('Error updating status: ' + (error.message || 'Unknown error'));
+            }
+            
+            event.target.value = '';
+        }
+
+        document.getElementById('searchOrder').addEventListener('input', displayOrders);
+
+        function logout() {
+            Auth.logout();
+        }
+
+        // Export orders report
+        async function exportOrdersPDF() {
+            try {
+                if (allOrders.length === 0) {
+                    alert('No orders data to export. Please wait for data to load.');
+                    return;
+                }
+                window.reportGenerator.generateOrdersReport(allOrders);
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        loadOrders();
+    </script>
+</body>
+</html>

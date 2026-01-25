@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/components/navbar.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Navbar will be injected here by navbar.js -->
+
+    <main class="container">
+        <section class="about-hero">
+            <h1>About PlantPulse</h1>
+            <p class="subtitle">Your trusted partner in green living</p>
+        </section>
+
+        <section class="about-content">
+            <div class="about-section">
+                <h2>👥 Meet Our Team</h2>
+                <p>The passionate individuals behind PlantPulse</p>
+                
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="team-avatar">👨‍💻</div>
+                        <h3>Rutik Mahamulkar</h3>
+                        <div class="team-role">Project Lead & Full-Stack Developer</div>
+                        <p class="team-description">
+                            Leading the technical architecture and development of PlantPulse. Specializes in 
+                            creating scalable web applications with modern technologies.
+                        </p>
+                        <div class="team-skills">
+                            <span class="skill-badge">PHP</span>
+                            <span class="skill-badge">MySQL</span>
+                            <span class="skill-badge">JavaScript</span>
+                            <span class="skill-badge">API Design</span>
+                        </div>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="team-avatar">👨‍💻</div>
+                        <h3>Subodh Nikam</h3>
+                        <div class="team-role">Frontend Developer & UI/UX Designer</div>
+                        <p class="team-description">
+                            Crafting beautiful and intuitive user interfaces. Focused on creating seamless 
+                            user experiences that make plant shopping delightful.
+                        </p>
+                        <div class="team-skills">
+                            <span class="skill-badge">HTML/CSS</span>
+                            <span class="skill-badge">JavaScript</span>
+                            <span class="skill-badge">UI/UX Design</span>
+                            <span class="skill-badge">Responsive Design</span>
+                        </div>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="team-avatar">👨‍💻</div>
+                        <h3>Omkar Nikam</h3>
+                        <div class="team-role">Backend Developer & Database Architect</div>
+                        <p class="team-description">
+                            Building robust backend systems and optimizing database performance. Ensures 
+                            PlantPulse runs smoothly and securely.
+                        </p>
+                        <div class="team-skills">
+                            <span class="skill-badge">PHP</span>
+                            <span class="skill-badge">MySQL</span>
+                            <span class="skill-badge">Database Design</span>
+                            <span class="skill-badge">Security</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>🌿 Our Story</h2>
+                <p>PlantPulse was founded with a simple mission: to make plant ownership accessible, enjoyable, and sustainable for everyone. We believe that plants have the power to transform spaces, improve air quality, and enhance overall well-being.</p>
+                <p>What started as a small nursery has grown into a comprehensive plant management system, serving thousands of plant enthusiasts across the region.</p>
+            </div>
+
+            <div class="about-section">
+                <h2>🎯 Our Mission</h2>
+                <p>To provide high-quality plants and expert guidance, making it easy for everyone to bring nature into their homes and gardens. We're committed to sustainable practices and customer education.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🌱</div>
+                    <h3>Quality Plants</h3>
+                    <p>Carefully selected and nurtured plants from trusted growers</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Expert Guidance</h3>
+                    <p>Comprehensive care instructions and consultation services</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3>Fast Delivery</h3>
+                    <p>Safe and timely delivery to your doorstep</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">♻️</div>
+                    <h3>Sustainable</h3>
+                    <p>Eco-friendly practices and packaging</p>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>📞 Contact Us</h2>
+                <div class="contact-info-grid">
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <strong>Location</strong>
+                            <p>Satara, Maharashtra, India</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <strong>Phone</strong>
+                            <p>+91 84596 27009</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <div>
+                            <strong>Email</strong>
+                            <p>rutikmahamulkar74@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        body { 
+            background: linear-gradient(to bottom, #f5f7fa 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        .about-hero { 
+            text-align: center; 
+            padding: 80px 20px; 
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%); 
+            border-radius: 20px; 
+            margin: 20px 0 60px 0; 
+            box-shadow: 0 10px 40px rgba(45, 80, 22, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .about-hero h1 { 
+            color: white; 
+            font-size: 3.5rem; 
+            margin-bottom: 15px; 
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle { 
+            font-size: 1.4rem; 
+            color: rgba(255,255,255,0.95); 
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .about-content { 
+            padding: 40px 20px; 
+        }
+        
+        .about-section { 
+            margin-bottom: 70px; 
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .about-section h2 { 
+            color: var(--primary-green); 
+            font-size: 2.5rem; 
+            margin-bottom: 25px; 
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .about-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #2d5016 0%, #4CAF50 100%);
+            border-radius: 2px;
+        }
+        
+        .about-section p { 
+            font-size: 1.15rem; 
+            line-height: 1.9; 
+            color: #555; 
+            margin-bottom: 20px; 
+            text-align: center;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .features-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 35px; 
+            margin: 50px 0; 
+        }
+        
+        .feature-card { 
+            background: white; 
+            padding: 40px 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08); 
+            text-align: center; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #2d5016 0%, #4CAF50 100%);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-card:hover { 
+            transform: translateY(-10px) scale(1.02); 
+            box-shadow: 0 15px 40px rgba(45, 80, 22, 0.2);
+            border-color: #4CAF50;
+        }
+        
+        .feature-icon { 
+            font-size: 4rem; 
+            margin-bottom: 20px; 
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .feature-card:hover .feature-icon {
+            animation: none;
+            transform: scale(1.2) rotate(5deg);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card h3 { 
+            color: var(--primary-green); 
+            margin-bottom: 12px; 
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .feature-card p { 
+            color: #666; 
+            line-height: 1.6;
+        }
+
+        /* Team Section */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin: 40px 0; }
+        .team-card { 
+            background: white; 
+            padding: 45px 35px; 
+            border-radius: 25px; 
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12); 
+            text-align: center; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(76, 175, 80, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .team-card:hover::before {
+            left: 100%;
+        }
+        
+        .team-card:hover { 
+            transform: translateY(-15px) scale(1.03); 
+            box-shadow: 0 20px 50px rgba(45, 80, 22, 0.25); 
+            border-color: #4CAF50;
+        }
+        
+        .team-avatar { 
+            width: 140px; 
+            height: 140px; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%); 
+            margin: 0 auto 25px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 4.5rem; 
+            color: white; 
+            font-weight: bold; 
+            box-shadow: 0 8px 25px rgba(45, 80, 22, 0.4);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        
+        .team-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 3px solid #4CAF50;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .team-card:hover .team-avatar {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 35px rgba(45, 80, 22, 0.5);
+        }
+        
+        .team-card:hover .team-avatar::after {
+            opacity: 1;
+        }
+        
+        .team-card h3 { 
+            font-size: 1.8rem; 
+            color: var(--primary-green); 
+            margin-bottom: 10px; 
+            font-weight: 800;
+        }
+        
+        .team-role { 
+            font-size: 1.05rem; 
+            color: #4CAF50; 
+            font-weight: 700; 
+            margin-bottom: 18px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #2d5016 0%, #4CAF50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .team-description { 
+            font-size: 1rem; 
+            color: #666; 
+            line-height: 1.7; 
+            margin-bottom: 25px; 
+        }
+        
+        .team-skills { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            justify-content: center; 
+            margin-top: 20px; 
+        }
+        
+        .skill-badge { 
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); 
+            color: #2d5016; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            font-size: 0.85rem; 
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .skill-badge:hover {
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%);
+            color: white;
+            transform: translateY(-2px);
+            border-color: #2d5016;
+        }
+
+        /* Contact Section */
+        .contact-info-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 30px; 
+            margin-top: 40px; 
+        }
+        
+        .contact-item { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1); 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contact-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #2d5016 0%, #4CAF50 100%);
+            transform: scaleY(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .contact-item:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .contact-item:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 12px 35px rgba(45, 80, 22, 0.2);
+            border-color: #4CAF50;
+        }
+        
+        .contact-icon { 
+            font-size: 3rem; 
+            min-width: 60px;
+            transition: transform 0.3s ease;
+        }
+        
+        .contact-item:hover .contact-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        .contact-item strong { 
+            display: block; 
+            color: var(--primary-green); 
+            font-size: 1.2rem; 
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .contact-item p { 
+            margin: 0; 
+            color: #666; 
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .about-hero h1 { font-size: 2rem; }
+            .team-grid { grid-template-columns: 1fr; }
+            .contact-info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script>
+        // Navbar is now handled by navbar.js component
+        
+        function updateAuthLinks() {
+            const authLinks = document.getElementById('authLinks');
+            const user = Auth.getUser();
+            
+            if (user) {
+                const dashboardUrl = user.role === 'admin' ? 'admin/dashboard.html' : 'user/dashboard.html';
+                authLinks.innerHTML = `
+                    <li><a href="${dashboardUrl}">Dashboard</a></li>
+                    <li><a href="#" onclick="Auth.logout()">Logout</a></li>
+                `;
+            } else {
+                authLinks.innerHTML = `
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="register.html">Register</a></li>
+                `;
+            }
+        }
+        updateAuthLinks();
+    </script>
+</body>
+</html>

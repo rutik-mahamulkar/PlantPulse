@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Payments - PlantPulse Admin</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌱 PlantPulse</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="plants.html" class="nav-link">
+                    <span class="icon">🌿</span>
+                    <span>Plants</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="icon">📦</span>
+                    <span>Orders</span>
+                </a>
+                <a href="users.html" class="nav-link">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="payments.html" class="nav-link active">
+                    <span class="icon">💳</span>
+                    <span>Manage Payments</span>
+                </a>
+                <a href="feedbacks.html" class="nav-link">
+                    <span class="icon">💬</span>
+                    <span>Feedbacks</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="btn-logout">
+                    <span class="icon">🏠</span>
+                    <span>Back to Home</span>
+                </a>
+                <a href="#" onclick="logout()" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>💳 Manage Payments</h1>
+                <div>
+                    <button onclick="loadPayments()" class="btn-secondary" style="margin-right: 10px;" title="Refresh">
+                        🔄 Refresh
+                    </button>
+                    <button onclick="exportPaymentsPDF()" class="btn-export" title="Export to PDF">
+                        📄 Export PDF
+                    </button>
+                </div>
+            </header>
+
+            <!-- UPI Payment Statistics -->
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div class="stat-card" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; padding: 1.5rem; border-radius: 12px; cursor: pointer;" onclick="document.getElementById('filterApproval').value='pending'; filterPayments();">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9;">⏳ Pending Approval</h3>
+                    <p style="margin: 0; font-size: 2rem; font-weight: bold;" id="pendingApprovals">0</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4CAF50 0%, #2d5016 100%); color: white; padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9;">✓ Approved Payments</h3>
+                    <p style="margin: 0; font-size: 2rem; font-weight: bold;" id="approvedPayments">0</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%); color: white; padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9;">UPI Amount Received</h3>
+                    <p style="margin: 0; font-size: 2rem; font-weight: bold;" id="totalUpiAmount">₹0</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #9C27B0 0%, #6A1B9A 100%); color: white; padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9;">💵 COD Payments</h3>
+                    <p style="margin: 0; font-size: 2rem; font-weight: bold;" id="totalCodPayments">0</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #607D8B 0%, #455A64 100%); color: white; padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9;">Merchant UPI ID</h3>
+                    <p style="margin: 0; font-size: 1rem; font-weight: bold;" id="merchantUpiId">Loading...</p>
+                </div>
+            </div>
+
+            <!-- All Payments Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📱 All Payment Transactions</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="filterMethod" onchange="filterPayments()" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #ddd;">
+                            <option value="all">All Methods</option>
+                            <option value="online">UPI Only</option>
+                            <option value="cod">COD Only</option>
+                        </select>
+                        <select id="filterApproval" onchange="filterPayments()" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #ddd;">
+                            <option value="all">All Approvals</option>
+                            <option value="pending">Pending Approval</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <select id="filterStatus" onchange="filterPayments()" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #ddd;">
+                            <option value="all">All Status</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="processing">Processing</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="paymentsTable" style="overflow-x: auto;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/report-generator.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        Auth.requireAuth();
+        const user = Auth.getUser();
+        if (user.role !== 'admin') {
+            alert('Access denied');
+            window.location.href = '../../index.html';
+        }
+
+        let allPayments = [];
+        let filteredPayments = [];
+
+        async function loadPayments() {
+            try {
+                const response = await API.get('admin/orders');
+                allPayments = response.data || [];
+                
+                // Calculate statistics
+                const upiPayments = allPayments.filter(o => o.payment_method === 'online');
+                const codPayments = allPayments.filter(o => o.payment_method === 'cod');
+                const pendingApprovals = allPayments.filter(o => o.payment_method === 'online' && (o.payment_approval_status || 'pending') === 'pending');
+                const approvedPayments = allPayments.filter(o => (o.payment_approval_status || 'pending') === 'approved');
+                const approvedUpiAmount = allPayments.filter(o => o.payment_method === 'online' && (o.payment_approval_status || 'pending') === 'approved').reduce((sum, o) => sum + parseFloat(o.total_amount || 0), 0);
+                
+                // Get merchant UPI ID from first online payment
+                const merchantUpi = upiPayments.find(o => o.merchant_upi_id)?.merchant_upi_id || 'Not configured';
+                
+                // Update statistics
+                document.getElementById('pendingApprovals').textContent = pendingApprovals.length;
+                document.getElementById('approvedPayments').textContent = approvedPayments.length;
+                document.getElementById('totalUpiAmount').textContent = '₹' + approvedUpiAmount.toFixed(2);
+                document.getElementById('totalCodPayments').textContent = codPayments.length;
+                document.getElementById('merchantUpiId').textContent = merchantUpi;
+                
+                // Display all payments
+                filterPayments();
+                
+            } catch (error) {
+                console.error('Error loading payments:', error);
+                document.getElementById('paymentsTable').innerHTML = `
+                    <div class="empty-state">
+                        <h3>Error loading payments</h3>
+                        <p>${error.message || 'Unknown error'}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function filterPayments() {
+            const methodFilter = document.getElementById('filterMethod').value;
+            const approvalFilter = document.getElementById('filterApproval').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+            
+            filteredPayments = allPayments.filter(order => {
+                const methodMatch = methodFilter === 'all' || order.payment_method === methodFilter;
+                const approvalMatch = approvalFilter === 'all' || (order.payment_approval_status || 'pending') === approvalFilter;
+                const statusMatch = statusFilter === 'all' || order.status === statusFilter;
+                return methodMatch && approvalMatch && statusMatch;
+            });
+            
+            displayPayments(filteredPayments);
+        }
+
+        function displayPayments(payments) {
+            const container = document.getElementById('paymentsTable');
+            
+            if (payments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No payments found</h3>
+                        <p>Try adjusting your filters</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Payment ID</th>
+                            <th>Customer</th>
+                            <th>Method</th>
+                            <th>UPI App</th>
+                            <th>UTR Number</th>
+                            <th>Amount</th>
+                            <th>Approval Status</th>
+                            <th>Order Status</th>
+                            <th>Order Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${payments.map(order => {
+                            const isUpi = order.payment_method === 'online';
+                            const statusClass = {
+                                'delivered': 'success',
+                                'shipped': 'info',
+                                'processing': 'warning',
+                                'pending': 'secondary',
+                                'cancelled': 'danger'
+                            }[order.status] || 'secondary';
+                            
+                            const approvalStatus = order.payment_approval_status || 'pending';
+                            const approvalClass = {
+                                'approved': 'success',
+                                'rejected': 'danger',
+                                'pending': 'warning'
+                            }[approvalStatus] || 'secondary';
+                            
+                            let actionButtons = '';
+                            if (isUpi && approvalStatus === 'pending') {
+                                actionButtons = `
+                                    <button onclick="approvePayment(${order.order_id})" class="btn-success" style="padding: 6px 12px; margin-right: 5px; font-size: 0.85em;">
+                                        ✓ Approve
+                                    </button>
+                                    <button onclick="showRejectModal(${order.order_id}, '${order.order_number}')" class="btn-danger" style="padding: 6px 12px; font-size: 0.85em;">
+                                        ✗ Reject
+                                    </button>
+                                `;
+                            } else if (approvalStatus === 'approved') {
+                                actionButtons = '<span style="color: #4CAF50;">✓ Approved</span>';
+                            } else if (approvalStatus === 'rejected') {
+                                actionButtons = `<span style="color: #dc3545;" title="${order.payment_rejection_reason || 'No reason provided'}">✗ Rejected</span>`;
+                            } else if (!isUpi) {
+                                actionButtons = '<span style="color: #666;">N/A (COD)</span>';
+                            }
+                            
+                            return `
+                                <tr>
+                                    <td><strong>${order.order_number}</strong></td>
+                                    <td><code style="background: #f0f0f0; padding: 4px 8px; border-radius: 4px; font-size: 0.85em;">${order.payment_id || '-'}</code></td>
+                                    <td>${order.username || order.email || 'User #' + order.user_id}</td>
+                                    <td>
+                                        <span class="badge ${isUpi ? 'badge-success' : 'badge-warning'}">
+                                            ${isUpi ? '📱 UPI' : '💵 COD'}
+                                        </span>
+                                    </td>
+                                    <td>${isUpi && order.upi_app ? order.upi_app : '-'}</td>
+                                    <td>${isUpi && order.upi_transaction_id ? '<strong>' + order.upi_transaction_id + '</strong>' : '-'}</td>
+                                    <td><strong>₹${parseFloat(order.total_amount).toFixed(2)}</strong></td>
+                                    <td><span class="badge badge-${approvalClass}">${approvalStatus.toUpperCase()}</span></td>
+                                    <td><span class="badge badge-${statusClass}">${order.status.toUpperCase()}</span></td>
+                                    <td>${new Date(order.created_at).toLocaleString('en-IN', {dateStyle: 'short', timeStyle: 'short'})}</td>
+                                    <td>${actionButtons}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+                <div style="margin-top: 1rem; padding: 1rem; background: #f5f7fa; border-radius: 8px; text-align: center;">
+                    <strong>Showing ${payments.length} of ${allPayments.length} payments</strong>
+                </div>
+            `;
+        }
+
+        function logout() {
+            Auth.logout();
+        }
+
+        // Export payments report
+        async function exportPaymentsPDF() {
+            try {
+                if (filteredPayments.length === 0) {
+                    alert('No payments data to export. Please wait for data to load.');
+                    return;
+                }
+                
+                // Debug: Check if payment_id exists
+                console.log('Sample payment data:', filteredPayments[0]);
+                console.log('Payment ID:', filteredPayments[0]?.payment_id);
+                
+                window.reportGenerator.generatePaymentsReport(filteredPayments);
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        // Approve payment
+        async function approvePayment(orderId) {
+            if (!confirm('Are you sure you want to approve this payment?')) {
+                return;
+            }
+
+            // Disable button to prevent double-click
+            const buttons = document.querySelectorAll(`button[onclick*="approvePayment(${orderId})"]`);
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.textContent = '⏳ Processing...';
+            });
+
+            try {
+                await API.put(`orders/approve-payment/${orderId}`);
+                alert('✅ Payment approved successfully! Confirmation email sent to customer.');
+                await loadPayments(); // Reload to update UI
+            } catch (error) {
+                console.error('Error approving payment:', error);
+                alert('❌ Error approving payment: ' + (error.message || 'Unknown error'));
+                // Re-enable buttons on error
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.textContent = '✓ Approve';
+                });
+            }
+        }
+
+        // Show reject modal
+        function showRejectModal(orderId, orderNumber) {
+            const reason = prompt(`Enter rejection reason for order ${orderNumber}:`, 'Invalid transaction ID / Payment not received');
+            
+            if (reason === null) {
+                return; // User cancelled
+            }
+            
+            if (!reason.trim()) {
+                alert('Rejection reason is required');
+                return;
+            }
+
+            if (reason.trim().length < 10) {
+                alert('Rejection reason must be at least 10 characters');
+                return;
+            }
+
+            if (reason.trim().length > 500) {
+                alert('Rejection reason must be less than 500 characters');
+                return;
+            }
+            
+            rejectPayment(orderId, reason.trim());
+        }
+
+        // Reject payment
+        async function rejectPayment(orderId, reason) {
+            try {
+                await API.put(`orders/reject-payment/${orderId}`, {
+                    rejection_reason: reason
+                });
+                alert('✅ Payment rejected successfully! Rejection email sent to customer.');
+                await loadPayments(); // Reload to update UI
+            } catch (error) {
+                console.error('Error rejecting payment:', error);
+                alert('❌ Error rejecting payment: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        // Load payments on page load
+        loadPayments();
+    </script>
+</body>
+</html>

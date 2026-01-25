@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/components/navbar.css">
+    <link rel="stylesheet" href="../assets/css/plants-modern.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f5e9 100%);
+            min-height: 100vh;
+        }
+
+        .orders-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 120px 2rem 40px;
+        }
+
+        .orders-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .orders-header h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .orders-header p {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .order-card:nth-child(1) { animation-delay: 0.1s; }
+        .order-card:nth-child(2) { animation-delay: 0.2s; }
+        .order-card:nth-child(3) { animation-delay: 0.3s; }
+        .order-card:nth-child(4) { animation-delay: 0.4s; }
+        .order-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .order-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #2d5016 0%, #4CAF50 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .order-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .order-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(45, 80, 22, 0.2);
+            border-color: #4CAF50;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+            position: relative;
+        }
+
+        .order-header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #2d5016 0%, #4CAF50 100%);
+            transition: width 0.4s ease;
+        }
+
+        .order-card:hover .order-header::after {
+            width: 100%;
+        }
+
+        .order-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .order-date {
+            color: #888;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .order-date::before {
+            content: '📅';
+            font-size: 1.1rem;
+        }
+
+        .order-status {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .order-status::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .order-status:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+        }
+
+        .status-processing {
+            background: linear-gradient(135deg, #cfe2ff 0%, #a8d5ff 100%);
+            color: #084298;
+        }
+
+        .status-shipped {
+            background: linear-gradient(135deg, #d1e7dd 0%, #a8e6cf 100%);
+            color: #0f5132;
+        }
+
+        .status-delivered {
+            background: linear-gradient(135deg, #d1e7dd 0%, #a8e6cf 100%);
+            color: #0f5132;
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, #f8d7da 0%, #ffb3ba 100%);
+            color: #842029;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .order-info p {
+            margin: 12px 0;
+            color: #666;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .order-info p:hover {
+            transform: translateX(5px);
+        }
+
+        .order-info strong {
+            color: #2d5016;
+            font-weight: 700;
+            min-width: 150px;
+        }
+
+        .order-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            justify-content: flex-start;
+            align-items: stretch;
+        }
+
+        .btn-view {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-view::before {
+            content: '👁️';
+            margin-right: 8px;
+        }
+
+        .btn-view::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-view:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-view:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(45, 80, 22, 0.4);
+        }
+
+        .btn-view:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .btn-cancel {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-cancel::before {
+            content: '❌';
+            margin-right: 8px;
+        }
+
+        .btn-cancel::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-cancel:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-cancel:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .empty-orders h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #2d5016 0%, #4CAF50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        .empty-orders p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .empty-orders::before {
+            content: '📦';
+            font-size: 6rem;
+            display: block;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
+            .orders-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .order-details {
+                grid-template-columns: 1fr;
+            }
+
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .order-actions {
+                width: 100%;
+            }
+
+            .order-info strong {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar will be injected here by navbar.js -->
+
+    <div class="orders-container">
+        <div class="orders-header">
+            <h1>My Orders</h1>
+            <p>Track and manage your orders</p>
+        </div>
+
+        <div id="ordersContent"></div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script>
+        Auth.requireAuth();
+
+        function getPaymentStatusLabel(paymentStatus, paymentMethod) {
+            switch(paymentStatus) {
+                case 'upi':
+                    return 'PENDING'; // UPI payment waiting for approval
+                case 'cod':
+                    return 'COD'; // Cash on delivery
+                case 'paid':
+                    return 'PAID'; // Payment completed
+                case 'failed':
+                    return 'FAILED'; // Payment failed/rejected
+                case 'pending':
+                    return paymentMethod === 'online' ? 'PENDING' : 'COD';
+                default:
+                    return paymentStatus ? paymentStatus.toUpperCase() : 'UNKNOWN';
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await API.get('orders');
+                displayOrders(response.data);
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersContent').innerHTML = '<div class="empty-orders"><h2>Error loading orders</h2></div>';
+            }
+        }
+
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersContent');
+
+            if (!orders || orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-orders">
+                        <h2>No orders yet</h2>
+                        <p>Start shopping and place your first order!</p>
+                        <a href="plants.html" class="btn btn-primary" style="margin-top: 20px;">Browse Plants</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="orders-list">
+                    ${orders.map(order => `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <div class="order-number">${order.order_number}</div>
+                                    <div class="order-date">${new Date(order.created_at).toLocaleDateString('en-IN', { 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric' 
+                                    })}</div>
+                                </div>
+                                <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span>
+                            </div>
+                            <div class="order-details">
+                                <div class="order-info">
+                                    <p><strong>Total Amount:</strong> ₹${parseFloat(order.total_amount).toFixed(2)}</p>
+                                    <p><strong>Payment Method:</strong> ${order.payment_method.toUpperCase()}</p>
+                                    <p><strong>Payment Status:</strong> ${getPaymentStatusLabel(order.payment_status, order.payment_method)}</p>
+                                    ${order.delivery_date ? `<p><strong>Delivery Date:</strong> ${new Date(order.delivery_date).toLocaleDateString('en-IN')}</p>` : ''}
+                                </div>
+                                <div class="order-actions">
+                                    <button class="btn-view" onclick="viewOrder(${order.order_id})">View Details</button>
+                                    ${order.status === 'pending' || order.status === 'processing' ? 
+                                        `<button class="btn-cancel" onclick="cancelOrder(${order.order_id})">Cancel</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function viewOrder(orderId) {
+            window.location.href = `order-details.html?id=${orderId}`;
+        }
+
+        async function cancelOrder(orderId) {
+            if (!confirm('Are you sure you want to cancel this order?')) return;
+
+            try {
+                await API.put(`orders/cancel/${orderId}`);
+                alert('Order cancelled successfully');
+                loadOrders();
+            } catch (error) {
+                alert('Error cancelling order: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        // Navbar is now handled by navbar.js component
+        loadOrders();
+    </script>
+</body>
+</html>

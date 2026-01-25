@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/components/navbar.css">
+    <link rel="stylesheet" href="../assets/css/plants-modern.css">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        .checkout-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 120px 2rem 40px;
+        }
+
+        .checkout-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .checkout-header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #e8f5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+        }
+
+        .checkout-form {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            font-size: 1.5rem;
+            color: #2d5016;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d5016;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2d5016;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input[type="file"] {
+            padding: 10px;
+            border: 2px dashed #e0e0e0;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-group input[type="file"]:hover {
+            border-color: #2d5016;
+        }
+
+        #qrcode {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #qrcode img {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .payment-option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .payment-option:hover {
+            border-color: #2d5016;
+            background: #f5f5f5;
+        }
+
+        .payment-option input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .order-summary {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .order-summary h2 {
+            font-size: 1.5rem;
+            color: #2d5016;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d5016;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+            margin-top: 15px;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3);
+        }
+
+        .place-order-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(45, 80, 22, 0.4);
+        }
+
+        .place-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 1024px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar will be injected here by navbar.js -->
+
+    <div class="checkout-container">
+        <div class="checkout-header">
+            <h1>Checkout</h1>
+            <p>Complete your order</p>
+        </div>
+
+        <div class="checkout-layout">
+            <div class="checkout-form">
+                <form id="checkoutForm">
+                    <div class="form-section">
+                        <h2>Shipping Address</h2>
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Address *</label>
+                            <textarea id="address" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State *</label>
+                            <input type="text" id="state" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="postalCode">Postal Code *</label>
+                            <input type="text" id="postalCode" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Payment Method</h2>
+                        <div class="payment-methods">
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="cod" checked onchange="toggleUpiSection()">
+                                Cash on Delivery
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="upi" onchange="toggleUpiSection()">
+                                UPI Payment
+                            </label>
+                        </div>
+
+                        <!-- UPI Payment Section -->
+                        <div id="upiSection" style="display: none; margin-top: 20px; padding: 20px; background: #f5f5f5; border-radius: 10px;">
+                            <h3 style="color: #2d5016; margin-bottom: 15px;">Pay via UPI</h3>
+                            
+                            <!-- QR Code Section -->
+                            <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; text-align: center;">
+                                <p style="margin-bottom: 15px; font-weight: 600; color: #2d5016;">Scan QR Code to Pay</p>
+                                <div id="qrcode" style="display: inline-block; padding: 15px; background: white; border: 3px solid #2d5016; border-radius: 10px;"></div>
+                                <p style="margin-top: 15px; font-size: 1.2rem; font-weight: 700; color: #2d5016;">Amount: ₹<span id="qrAmount">0.00</span></p>
+                            </div>
+
+                            <!-- UPI ID Section -->
+                            <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                                <p style="margin-bottom: 10px;"><strong>Or Pay Manually using UPI ID:</strong></p>
+                                <div style="display: flex; align-items: center; gap: 10px; background: #e8f5e9; padding: 12px; border-radius: 8px;">
+                                    <span id="upiId" style="font-size: 1.1rem; font-weight: 600; color: #2d5016; flex: 1;">rutikmahamulkar74@okicici</span>
+                                    <button type="button" onclick="copyUpiId()" style="padding: 8px 16px; background: #2d5016; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Copy</button>
+                                </div>
+                            </div>
+
+                            <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                <p style="color: #856404; margin: 0; font-size: 0.9rem;">
+                                    ⚠️ Please complete the payment and enter the UTR/Transaction ID below before placing the order.
+                                </p>
+                            </div>
+                            <div class="form-group">
+                                <label for="utrNumber">UTR/Transaction ID *</label>
+                                <input type="text" id="utrNumber" placeholder="Enter 12-digit UTR number" 
+                                       pattern="[0-9]{12}" maxlength="12" required
+                                       style="padding: 12px; font-size: 1rem; letter-spacing: 1px;">
+                                <p style="color: #666; font-size: 0.85rem; margin-top: 5px;">
+                                    Enter the 12-digit UTR/Transaction ID from your UPI payment confirmation
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Order Notes (Optional)</h2>
+                        <div class="form-group">
+                            <textarea id="notes" placeholder="Any special instructions for delivery?"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="order-summary">
+                <h2>Order Summary</h2>
+                <div id="orderItems"></div>
+                <div class="summary-item summary-total">
+                    <span>Total</span>
+                    <span id="totalAmount">₹0.00</span>
+                </div>
+                <button class="place-order-btn" onclick="placeOrder()">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        Auth.requireAuth();
+
+        let cartData = null;
+
+        async function loadCart() {
+            try {
+                const response = await API.get('cart');
+                cartData = response.data;
+                displayOrderSummary();
+            } catch (error) {
+                console.error('Error loading cart:', error);
+                alert('Error loading cart. Redirecting to cart page.');
+                window.location.href = 'cart.html';
+            }
+        }
+
+        function displayOrderSummary() {
+            if (!cartData || !cartData.items || cartData.items.length === 0) {
+                alert('Your cart is empty');
+                window.location.href = 'cart.html';
+                return;
+            }
+
+            const itemsContainer = document.getElementById('orderItems');
+            itemsContainer.innerHTML = cartData.items.map(item => `
+                <div class="summary-item">
+                    <span>${item.plant_name} × ${item.quantity}</span>
+                    <span>₹${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('totalAmount').textContent = `₹${parseFloat(cartData.subtotal).toFixed(2)}`;
+        }
+
+        let qrCodeInstance = null;
+
+        function toggleUpiSection() {
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            const upiSection = document.getElementById('upiSection');
+            const utrNumber = document.getElementById('utrNumber');
+            
+            if (paymentMethod === 'upi') {
+                upiSection.style.display = 'block';
+                utrNumber.required = true;
+                generateQRCode();
+            } else {
+                upiSection.style.display = 'none';
+                utrNumber.required = false;
+            }
+        }
+
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            const amount = cartData ? cartData.subtotal : 0;
+            
+            // Update amount display
+            document.getElementById('qrAmount').textContent = parseFloat(amount).toFixed(2);
+            
+            // Clear existing QR code
+            qrContainer.innerHTML = '';
+            
+            // UPI Payment URL format
+            // upi://pay?pa=UPI_ID&pn=NAME&am=AMOUNT&cu=INR&tn=MESSAGE
+            const upiUrl = `upi://pay?pa=rutikmahamulkar74@okicici&pn=PlantPulse&am=${amount}&cu=INR&tn=PlantPulse Order Payment`;
+            
+            // Generate QR Code
+            if (typeof QRCode !== 'undefined') {
+                qrCodeInstance = new QRCode(qrContainer, {
+                    text: upiUrl,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#2d5016",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } else {
+                qrContainer.innerHTML = '<p style="color: #f44336;">QR Code library not loaded</p>';
+            }
+        }
+
+        function copyUpiId() {
+            const upiId = document.getElementById('upiId').textContent;
+            navigator.clipboard.writeText(upiId).then(() => {
+                alert('UPI ID copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = upiId;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('UPI ID copied to clipboard!');
+            });
+        }
+
+        async function placeOrder() {
+            const form = document.getElementById('checkoutForm');
+            
+            // Clear previous validation errors
+            ['fullName', 'phone', 'address', 'city', 'state', 'postalCode', 'utrNumber'].forEach(id => {
+                Validator.clearError(id);
+            });
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const state = document.getElementById('state').value.trim();
+            const postalCode = document.getElementById('postalCode').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            // Validate all fields
+            let isValid = true;
+
+            if (Validator.isEmpty(fullName)) {
+                Validator.showError('fullName', 'Full name is required');
+                isValid = false;
+            } else if (!Validator.minLength(fullName, 3) || !Validator.maxLength(fullName, 100)) {
+                Validator.showError('fullName', 'Name must be 3-100 characters');
+                isValid = false;
+            }
+
+            if (Validator.isEmpty(phone)) {
+                Validator.showError('phone', 'Phone number is required');
+                isValid = false;
+            } else if (!Validator.isValidPhone(phone)) {
+                Validator.showError('phone', 'Enter valid 10-digit phone (starting with 6-9)');
+                isValid = false;
+            }
+
+            if (Validator.isEmpty(address)) {
+                Validator.showError('address', 'Address is required');
+                isValid = false;
+            } else if (!Validator.minLength(address, 10) || !Validator.maxLength(address, 200)) {
+                Validator.showError('address', 'Address must be 10-200 characters');
+                isValid = false;
+            }
+
+            if (Validator.isEmpty(city)) {
+                Validator.showError('city', 'City is required');
+                isValid = false;
+            } else if (!Validator.minLength(city, 2) || !Validator.maxLength(city, 50)) {
+                Validator.showError('city', 'City must be 2-50 characters');
+                isValid = false;
+            }
+
+            if (Validator.isEmpty(state)) {
+                Validator.showError('state', 'State is required');
+                isValid = false;
+            } else if (!Validator.minLength(state, 2) || !Validator.maxLength(state, 50)) {
+                Validator.showError('state', 'State must be 2-50 characters');
+                isValid = false;
+            }
+
+            if (Validator.isEmpty(postalCode)) {
+                Validator.showError('postalCode', 'PIN code is required');
+                isValid = false;
+            } else if (!Validator.isValidPincode(postalCode)) {
+                Validator.showError('postalCode', 'Enter valid 6-digit PIN code');
+                isValid = false;
+            }
+
+            // Validate UPI UTR number if UPI is selected
+            if (paymentMethod === 'upi') {
+                const utrNumber = document.getElementById('utrNumber').value.trim();
+                if (Validator.isEmpty(utrNumber)) {
+                    Validator.showError('utrNumber', 'UTR/Transaction ID is required for UPI payment');
+                    isValid = false;
+                } else if (!Validator.isValidUTR(utrNumber)) {
+                    Validator.showError('utrNumber', 'UTR must be exactly 12 digits');
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) return;
+
+            const shippingAddress = `${fullName}\n${phone}\n${address}\n${city}, ${state} - ${postalCode}`;
+
+            const orderData = {
+                shipping_address: shippingAddress,
+                payment_method: paymentMethod,
+                notes: notes
+            };
+
+            try {
+                const btn = document.querySelector('.place-order-btn');
+                btn.disabled = true;
+                btn.textContent = 'Processing...';
+
+                // If UPI payment, include UTR number
+                if (paymentMethod === 'upi') {
+                    const utrNumber = document.getElementById('utrNumber').value.trim();
+                    orderData.upi_transaction_id = utrNumber;
+                    orderData.notes = (notes ? notes + '\n\n' : '') + `UPI Payment - UTR: ${utrNumber}`;
+                }
+
+                const response = await API.post('orders/create', orderData);
+                
+                alert('Order placed successfully! Order Number: ' + response.data.order_number);
+                window.location.href = 'orders.html';
+            } catch (error) {
+                alert('Error placing order: ' + (error.message || 'Unknown error'));
+                const btn = document.querySelector('.place-order-btn');
+                btn.disabled = false;
+                btn.textContent = 'Place Order';
+            }
+        }
+
+        // Navbar is now handled by navbar.js component
+        loadCart();
+    </script>
+</body>
+</html>

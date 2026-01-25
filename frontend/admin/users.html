@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management - PlantPulse Admin</title>
+    <link rel="stylesheet" href="../assets/css/variables.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🌱 PlantPulse</h2>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="plants.html" class="nav-link">
+                    <span class="icon">🌿</span>
+                    <span>Plants</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="icon">📦</span>
+                    <span>Orders</span>
+                </a>
+                <a href="users.html" class="nav-link active">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="payments.html" class="nav-link">
+                    <span class="icon">💳</span>
+                    <span>Manage Payments</span>
+                </a>
+                <a href="feedbacks.html" class="nav-link">
+                    <span class="icon">💬</span>
+                    <span>Feedbacks</span>
+                </a>
+                <a href="settings.html" class="nav-link">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="btn-logout">
+                    <span class="icon">🏠</span>
+                    <span>Back to Home</span>
+                </a>
+                <a href="#" onclick="logout()" class="btn-logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Users Management</h1>
+                <button onclick="exportUsersPDF()" class="btn-export" title="Export to PDF">
+                    📄 Export PDF
+                </button>
+            </header>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e3f2fd;">👥</div>
+                    <div class="stat-info">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e8f5e9;">✅</div>
+                    <div class="stat-info">
+                        <h3 id="activeUsers">0</h3>
+                        <p>Active Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fff3e0;">🆕</div>
+                    <div class="stat-info">
+                        <h3 id="newUsers">0</h3>
+                        <p>New This Month</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <input type="text" id="searchUser" placeholder="Search users..." style="flex: 1; min-width: 200px; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    <select id="roleFilter" onchange="displayUsers()" style="padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px;">
+                        <option value="">All Roles</option>
+                        <option value="user">Users</option>
+                        <option value="admin">Admins</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card">
+                <div id="usersTable"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/report-generator.js"></script>
+    <script src="../assets/js/validation.js"></script>
+    <script>
+        Auth.requireAuth();
+        const user = Auth.getUser();
+        if (user.role !== 'admin') {
+            alert('Access denied');
+            window.location.href = '../../index.html';
+        }
+
+        let allUsers = [];
+
+        async function loadUsers() {
+            try {
+                const response = await API.get('admin/users');
+                allUsers = response.data || [];
+                
+                // Calculate stats
+                document.getElementById('totalUsers').textContent = allUsers.length;
+                document.getElementById('activeUsers').textContent = allUsers.filter(u => u.role === 'user').length;
+                
+                const thisMonth = new Date();
+                thisMonth.setDate(1);
+                const newUsers = allUsers.filter(u => new Date(u.created_at) >= thisMonth).length;
+                document.getElementById('newUsers').textContent = newUsers;
+                
+                displayUsers();
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function displayUsers() {
+            let filtered = [...allUsers];
+            
+            const search = document.getElementById('searchUser').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            
+            if (search) {
+                filtered = filtered.filter(u => 
+                    u.username.toLowerCase().includes(search) ||
+                    u.email.toLowerCase().includes(search)
+                );
+            }
+            
+            if (roleFilter) {
+                filtered = filtered.filter(u => u.role === roleFilter);
+            }
+            
+            const container = document.getElementById('usersTable');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>No users found</h3></div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Role</th>
+                            <th>Orders</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(u => `
+                            <tr>
+                                <td>${u.id}</td>
+                                <td><strong>${u.username}</strong></td>
+                                <td>${u.email}</td>
+                                <td>${u.phone || 'N/A'}</td>
+                                <td>${u.city || 'N/A'}</td>
+                                <td><span class="badge ${u.role === 'admin' ? 'badge-success' : 'badge-warning'}">${u.role}</span></td>
+                                <td>${u.order_count || 0}</td>
+                                <td>
+                                    <button onclick="editUser(${u.id})" class="btn-action btn-edit" title="Edit User">✏️</button>
+                                    ${u.role !== 'admin' ? `<button onclick="deleteUser(${u.id})" class="btn-action btn-delete" title="Delete User">🗑️</button>` : ''}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        document.getElementById('searchUser').addEventListener('input', displayUsers);
+
+        async function editUser(userId) {
+            try {
+                const response = await API.get(`admin/users/${userId}`);
+                const user = response.data;
+                
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 600px;">
+                        <div class="modal-header">
+                            <h2>✏️ Edit User</h2>
+                            <button onclick="this.closest('.modal-overlay').remove()" class="btn-close">✕</button>
+                        </div>
+                        <form id="editUserForm" style="padding: 20px;">
+                            <div style="display: grid; gap: 15px;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Username</label>
+                                    <input type="text" name="username" value="${user.username}" required 
+                                           style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Email</label>
+                                    <input type="email" name="email" value="${user.email}" required 
+                                           style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">First Name</label>
+                                        <input type="text" name="first_name" value="${user.first_name || ''}" 
+                                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Last Name</label>
+                                        <input type="text" name="last_name" value="${user.last_name || ''}" 
+                                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Phone</label>
+                                    <input type="tel" name="phone" value="${user.phone || ''}" 
+                                           style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Address</label>
+                                    <textarea name="address" rows="2" 
+                                              style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">${user.address || ''}</textarea>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">City</label>
+                                        <input type="text" name="city" value="${user.city || ''}" 
+                                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">State</label>
+                                        <input type="text" name="state" value="${user.state || ''}" 
+                                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                    </div>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Postal Code</label>
+                                        <input type="text" name="postal_code" value="${user.postal_code || ''}" 
+                                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Country</label>
+                                        <input type="text" name="country" value="${user.country || 'India'}" 
+                                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end;">
+                                <button type="button" onclick="this.closest('.modal-overlay').remove()" 
+                                        style="padding: 10px 20px; border: 2px solid #e0e0e0; background: white; border-radius: 8px; cursor: pointer;">
+                                    Cancel
+                                </button>
+                                <button type="submit" 
+                                        style="padding: 10px 20px; background: #2d5016; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                    💾 Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    // Clear previous errors
+                    ['editUsername', 'editEmail', 'editFirstName', 'editLastName', 'editPhone', 'editPostalCode'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) {
+                            el.style.borderColor = '';
+                            const err = el.parentElement.querySelector('.validation-error');
+                            if (err) err.remove();
+                        }
+                    });
+
+                    const username = document.querySelector('[name="username"]').value.trim();
+                    const email = document.querySelector('[name="email"]').value.trim();
+                    const phone = document.querySelector('[name="phone"]')?.value.trim() || '';
+                    const postalCode = document.querySelector('[name="postal_code"]')?.value.trim() || '';
+
+                    // Validate
+                    let isValid = true;
+
+                    if (Validator.isEmpty(username)) {
+                        alert('Username is required');
+                        isValid = false;
+                    } else if (!Validator.minLength(username, 3) || !Validator.maxLength(username, 30)) {
+                        alert('Username must be 3-30 characters');
+                        isValid = false;
+                    }
+
+                    if (Validator.isEmpty(email)) {
+                        alert('Email is required');
+                        isValid = false;
+                    } else if (!Validator.isValidEmail(email)) {
+                        alert('Please enter a valid email');
+                        isValid = false;
+                    }
+
+                    if (!Validator.isEmpty(phone) && !Validator.isValidPhone(phone)) {
+                        alert('Enter valid 10-digit phone (starting with 6-9)');
+                        isValid = false;
+                    }
+
+                    if (!Validator.isEmpty(postalCode) && !Validator.isValidPincode(postalCode)) {
+                        alert('Enter valid 6-digit PIN code');
+                        isValid = false;
+                    }
+
+                    if (!isValid) return;
+
+                    const formData = new FormData(e.target);
+                    const data = Object.fromEntries(formData);
+                    
+                    try {
+                        await API.put(`admin/users/${userId}`, data);
+                        alert('User updated successfully!');
+                        modal.remove();
+                        loadUsers();
+                    } catch (error) {
+                        alert('Error updating user: ' + (error.message || 'Unknown error'));
+                    }
+                });
+            } catch (error) {
+                alert('Error loading user details: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                await API.delete(`admin/users/${userId}`);
+                alert('User deleted successfully!');
+                loadUsers();
+            } catch (error) {
+                alert('Error deleting user: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        function logout() {
+            Auth.logout();
+        }
+
+        // Export users report
+        async function exportUsersPDF() {
+            try {
+                if (allUsers.length === 0) {
+                    alert('No users data to export. Please wait for data to load.');
+                    return;
+                }
+                window.reportGenerator.generateUsersReport(allUsers);
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>
