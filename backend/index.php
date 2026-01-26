@@ -129,6 +129,12 @@ try {
             $controller->handleRequest($method, $action, $id);
             break;
 
+        case 'plant-doctor':
+            require_once __DIR__ . '/controllers/PlantDoctorController.php';
+            $controller = new PlantDoctorController();
+            $controller->handleRequest($method, $action, $id);
+            break;
+
         case 'cart':
             require_once __DIR__ . '/controllers/CartController.php';
             $controller = new CartController();

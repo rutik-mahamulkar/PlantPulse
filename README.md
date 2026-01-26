@@ -15,6 +15,7 @@ A comprehensive nursery management system built with PHP, MySQL, HTML, CSS, and 
 - Consultation booking
 - Membership plans
 - Profile management
+- **🩺 AI Plant Doctor** - Upload plant photos for instant diagnosis and treatment recommendations
 
 ### Admin Features
 - Dashboard with analytics
@@ -24,6 +25,7 @@ A comprehensive nursery management system built with PHP, MySQL, HTML, CSS, and 
 - Review moderation
 - Consultation management
 - Sales analytics and reports
+- Business intelligence dashboard
 
 ## Technology Stack
 
@@ -290,14 +292,56 @@ For issues and questions:
 
 ## Roadmap
 
-- [ ] Payment gateway integration
+- [x] Payment gateway integration
+- [x] **AI Plant Doctor feature** - Smart plant diagnosis system
+- [x] Advanced analytics dashboard
 - [ ] Mobile app development
-- [ ] Advanced analytics dashboard
 - [ ] Inventory alerts system
 - [ ] Customer loyalty program
 - [ ] Multi-language support
 - [ ] SMS notifications
 - [ ] Social media integration
+
+---
+
+## 🩺 AI Plant Doctor Feature
+
+### Overview
+The AI Plant Doctor is an innovative feature that allows users to upload photos of their plants and receive instant diagnosis with treatment recommendations.
+
+### Features
+- **Smart Image Analysis** - Upload plant photos with instant preview
+- **Intelligent Diagnosis** - Rule-based AI system analyzes symptoms
+- **Treatment Recommendations** - Specific care instructions for identified issues
+- **Prevention Tips** - Ongoing plant care guidance
+- **Confidence Scoring** - Percentage-based diagnosis accuracy
+- **Beautiful Interface** - Botanical-themed design with plant backgrounds
+
+### How It Works
+1. **Upload** - Users upload a clear photo of their plant
+2. **Describe** - Users describe symptoms (yellowing, brown spots, wilting, etc.)
+3. **Analyze** - AI system processes image and symptoms using diagnostic rules
+4. **Diagnose** - System provides primary issue, treatments, and prevention tips
+5. **Care** - Users receive ongoing plant care recommendations
+
+### Diagnostic Capabilities
+- **Yellow Leaves** → Overwatering/nutrient deficiency analysis
+- **Brown Spots** → Fungal infection detection  
+- **Wilting** → Soil moisture assessment
+- **Pest Problems** → Insect infestation treatment
+- **Growth Issues** → Light and nutrition recommendations
+- **General Health** → Maintenance and care advice
+
+### Technical Implementation
+- **Backend**: PHP-based diagnosis controller with rule-based AI
+- **Frontend**: Responsive HTML/CSS/JS with drag-and-drop upload
+- **Database**: Plant diagnosis history storage
+- **Design**: Botanical-themed backgrounds with plant patterns
+
+### Access
+- **Homepage**: Click "🩺 Plant Doctor" button
+- **Navigation**: "Plant Doctor" link in main menu
+- **Direct URL**: `/frontend/user/plant-doctor-basic.html`
 
 ---
 

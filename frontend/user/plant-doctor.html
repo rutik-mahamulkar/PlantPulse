@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Plant Doctor - PlantPulse</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/plant-doctor.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="../pages/index.html">
+                    <i class="fas fa-leaf"></i>
+                    PlantPulse
+                </a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="../pages/plants.html" class="nav-link">Plants</a>
+                <a href="cart.html" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    Cart <span id="cart-count" class="cart-count">0</span>
+                </a>
+                <a href="wishlist.html" class="nav-link">
+                    <i class="fas fa-heart"></i>
+                    Wishlist
+                </a>
+                <a href="plant-doctor.html" class="nav-link active">
+                    <i class="fas fa-stethoscope"></i>
+                    Plant Doctor
+                </a>
+                <a href="orders.html" class="nav-link">Orders</a>
+                <div class="nav-user" id="nav-user">
+                    <i class="fas fa-user"></i>
+                    <span id="username">User</span>
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <a href="profile.html">Profile</a>
+                        <a href="#" onclick="logout()">Logout</a>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Header -->
+            <div class="doctor-header">
+                <div class="header-content">
+                    <div class="header-text">
+                        <h1><i class="fas fa-stethoscope"></i> AI Plant Doctor</h1>
+                        <p>Upload a photo of your plant and get instant diagnosis with treatment recommendations</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-camera"></i>
+                            <span>Photo Analysis</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-brain"></i>
+                            <span>AI Diagnosis</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-prescription-bottle-alt"></i>
+                            <span>Treatment Plan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnosis Form -->
+            <div class="diagnosis-section">
+                <div class="diagnosis-card">
+                    <h2><i class="fas fa-upload"></i> Upload Plant Image</h2>
+                    <form id="diagnosis-form" enctype="multipart/form-data">
+                        <!-- Image Upload -->
+                        <div class="upload-area" id="upload-area">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <h3>Drag & Drop or Click to Upload</h3>
+                                <p>Upload a clear photo of your plant (JPG, PNG, WebP - Max 5MB)</p>
+                                <input type="file" id="plant-image" name="plant_image" accept="image/*" required>
+                            </div>
+                            <div class="image-preview" id="image-preview" style="display: none;">
+                                <img id="preview-img" src="" alt="Plant preview">
+                                <button type="button" class="remove-image" onclick="removeImage()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Plant Information -->
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="plant-type">
+                                    <i class="fas fa-seedling"></i>
+                                    Plant Type (Optional)
+                                </label>
+                                <input type="text" id="plant-type" name="plant_type" 
+                                       placeholder="e.g., Rose, Tomato, Succulent">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="environment">
+                                    <i class="fas fa-home"></i>
+                                    Environment
+                                </label>
+                                <select id="environment" name="environment">
+                                    <option value="">Select environment</option>
+                                    <option value="indoor">Indoor</option>
+                                    <option value="outdoor">Outdoor</option>
+                                    <option value="greenhouse">Greenhouse</option>
+                                    <option value="balcony">Balcony</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Symptoms -->
+                        <div class="form-group">
+                            <label for="symptoms">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Describe the Problem
+                            </label>
+                            <textarea id="symptoms" name="symptoms" rows="4" 
+                                      placeholder="Describe what you've noticed: yellowing leaves, brown spots, wilting, pests, slow growth, etc."></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="diagnose-btn" id="diagnose-btn">
+                            <i class="fas fa-search"></i>
+                            Diagnose Plant
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Diagnosis Results -->
+            <div class="results-section" id="results-section" style="display: none;">
+                <div class="results-card">
+                    <div class="results-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Diagnosis Results</h2>
+                        <div class="confidence-badge" id="confidence-badge">
+                            <i class="fas fa-percentage"></i>
+                            <span id="confidence-value">0</span>% Confidence
+                        </div>
+                    </div>
+
+                    <div class="diagnosis-content">
+                        <!-- Primary Issue -->
+                        <div class="issue-card primary-issue">
+                            <div class="issue-header">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <h3>Primary Issue</h3>
+                                <span class="severity-badge" id="severity-badge">Mild</span>
+                            </div>
+                            <p id="primary-issue-text">No issues detected</p>
+                        </div>
+
+                        <!-- Secondary Issues -->
+                        <div class="secondary-issues" id="secondary-issues" style="display: none;">
+                            <h3><i class="fas fa-list"></i> Additional Concerns</h3>
+                            <ul id="secondary-issues-list"></ul>
+                        </div>
+
+                        <!-- Treatment Plan -->
+                        <div class="treatment-section">
+                            <h3><i class="fas fa-prescription-bottle-alt"></i> Treatment Recommendations</h3>
+                            <div class="treatment-list" id="treatment-list"></div>
+                        </div>
+
+                        <!-- Prevention Tips -->
+                        <div class="prevention-section">
+                            <h3><i class="fas fa-shield-alt"></i> Prevention Tips</h3>
+                            <div class="prevention-list" id="prevention-list"></div>
+                        </div>
+
+                        <!-- Care Instructions -->
+                        <div class="care-section">
+                            <h3><i class="fas fa-heart"></i> General Care Instructions</h3>
+                            <div class="care-list" id="care-list"></div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn-secondary" onclick="saveDiagnosis()">
+                                <i class="fas fa-save"></i>
+                                Save Diagnosis
+                            </button>
+                            <button class="btn-primary" onclick="newDiagnosis()">
+                                <i class="fas fa-plus"></i>
+                                New Diagnosis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnosis History -->
+            <div class="history-section">
+                <div class="history-card">
+                    <div class="history-header">
+                        <h2><i class="fas fa-history"></i> Recent Diagnoses</h2>
+                        <button class="btn-outline" onclick="loadDiagnosisHistory()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                    </div>
+                    <div class="history-list" id="history-list">
+                        <div class="no-history">
+                            <i class="fas fa-clipboard"></i>
+                            <p>No previous diagnoses found</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plant Care Tips -->
+            <div class="tips-section">
+                <div class="tips-card">
+                    <h2><i class="fas fa-lightbulb"></i> Plant Care Tips</h2>
+                    <div class="tips-grid" id="tips-grid">
+                        <!-- Tips will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h3>Analyzing Your Plant...</h3>
+            <p>Our AI is examining the image and symptoms</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/plant-doctor.js"></script>
+</body>
+</html>

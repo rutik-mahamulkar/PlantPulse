@@ -18,28 +18,27 @@ class Navbar {
     }
 
     render() {
-        const navbarHTML = `
-            <nav class="navbar">
-                <div class="nav-container">
-                    <a href="${this.basePath}index.html" class="logo"><span>PlantPulse</span></a>
-                    <div class="nav-center">
-                        <a href="${this.basePath}frontend/user/about.html">About</a>
-                        <div class="nav-item nav-dropdown">
-                            <a href="${this.basePath}frontend/user/plants.html" class="nav-dropdown-toggle">Plants ▾</a>
-                            <div class="dropdown" id="categoriesDropdown">
-                                <a href="${this.basePath}frontend/user/plants.html">All Plants</a>
-                            </div>
-                        </div>
-                        <a href="${this.basePath}frontend/user/cart.html">Cart</a>
-                        <a href="${this.basePath}frontend/user/orders.html">Orders</a>
-                    </div>
-                    <div class="nav-right" id="navRight">
-                        <a href="${this.basePath}frontend/user/login.html" class="btn-nav btn-login">Login</a>
-                        <a href="${this.basePath}frontend/user/register.html" class="btn-nav btn-signup">Sign Up</a>
-                    </div>
-                </div>
-            </nav>
-        `;
+        var navbarHTML = '<nav class="navbar">' +
+            '<div class="nav-container">' +
+                '<a href="' + this.basePath + 'index.html" class="logo"><span>PlantPulse</span></a>' +
+                '<div class="nav-center">' +
+                    '<a href="' + this.basePath + 'frontend/user/about.html">About</a>' +
+                    '<div class="nav-item nav-dropdown">' +
+                        '<a href="' + this.basePath + 'frontend/user/plants.html" class="nav-dropdown-toggle">Plants ▾</a>' +
+                        '<div class="dropdown" id="categoriesDropdown">' +
+                            '<a href="' + this.basePath + 'frontend/user/plants.html">All Plants</a>' +
+                        '</div>' +
+                    '</div>' +
+                    '<a href="' + this.basePath + 'frontend/user/plant-doctor-basic.html">Plant Doctor</a>' +
+                    '<a href="' + this.basePath + 'frontend/user/cart.html">Cart</a>' +
+                    '<a href="' + this.basePath + 'frontend/user/orders.html">Orders</a>' +
+                '</div>' +
+                '<div class="nav-right" id="navRight">' +
+                    '<a href="' + this.basePath + 'frontend/user/login.html" class="btn-nav btn-login">Login</a>' +
+                    '<a href="' + this.basePath + 'frontend/user/register.html" class="btn-nav btn-signup">Sign Up</a>' +
+                '</div>' +
+            '</div>' +
+        '</nav>';
 
         // Insert navbar at the beginning of body
         document.body.insertAdjacentHTML('afterbegin', navbarHTML);
@@ -58,31 +57,25 @@ class Navbar {
         const user = Auth.getUser();
 
         if (user) {
-            const profileMenu = user.role === 'admin' 
-                ? `
-                    <a href="${this.basePath}frontend/user/profile.html">Profile</a>
-                    <a href="${this.basePath}frontend/admin/dashboard.html">Administration</a>
-                    <a href="${this.basePath}frontend/user/orders.html">My Orders</a>
-                    <a href="#" onclick="Navbar.logout()">Logout</a>
-                `
-                : `
-                    <a href="${this.basePath}frontend/user/profile.html">Profile</a>
-                    <a href="${this.basePath}frontend/user/orders.html">My Orders</a>
-                    <a href="#" onclick="Navbar.logout()">Logout</a>
-                `;
+            var profileMenu = user.role === 'admin' 
+                ? '<a href="' + this.basePath + 'frontend/user/profile.html">Profile</a>' +
+                  '<a href="' + this.basePath + 'frontend/admin/dashboard.html">Administration</a>' +
+                  '<a href="' + this.basePath + 'frontend/user/orders.html">My Orders</a>' +
+                  '<a href="#" onclick="Navbar.logout()">Logout</a>'
+                : '<a href="' + this.basePath + 'frontend/user/profile.html">Profile</a>' +
+                  '<a href="' + this.basePath + 'frontend/user/orders.html">My Orders</a>' +
+                  '<a href="#" onclick="Navbar.logout()">Logout</a>';
             
-            navRight.innerHTML = `
-                <div class="profile-dropdown nav-item">
-                    <div class="profile-icon">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                        </svg>
-                    </div>
-                    <div class="dropdown">
-                        ${profileMenu}
-                    </div>
-                </div>
-            `;
+            navRight.innerHTML = '<div class="profile-dropdown nav-item">' +
+                '<div class="profile-icon">' +
+                    '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
+                        '<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>' +
+                    '</svg>' +
+                '</div>' +
+                '<div class="dropdown">' +
+                    profileMenu +
+                '</div>' +
+            '</div>';
         }
     }
 
@@ -96,12 +89,10 @@ class Navbar {
             
             const dropdown = document.getElementById('categoriesDropdown');
             if (dropdown && categories.length > 0) {
-                dropdown.innerHTML = `
-                    <a href="${this.basePath}frontend/user/plants.html">All Plants</a>
-                    ${categories.map(cat => `
-                        <a href="${this.basePath}frontend/user/plants.html?category=${cat.category_id}">${cat.name}</a>
-                    `).join('')}
-                `;
+                dropdown.innerHTML = '<a href="' + this.basePath + 'frontend/user/plants.html">All Plants</a>' +
+                    categories.map(function(cat) {
+                        return '<a href="' + this.basePath + 'frontend/user/plants.html?category=' + cat.category_id + '">' + cat.name + '</a>';
+                    }.bind(this)).join('');
             }
         } catch (error) {
             console.log('Could not load categories for navbar');
